@@ -1,18 +1,18 @@
 /* Shared Engineer palette mirrors the native Trip and History screens. */
 #engineer-app {
-  --page:#0b0e1f; --panel:#151a32; --tile:#1e2445; --edge:#333e63;
-  --ink:#f5f5fd; --muted:#adb7d1; --mint:#60e4ce; --pink:#ff74b7;
-  --violet:#b298ff; --gold:#ffc142;
-  --primary:linear-gradient(100deg,#7939ed,#d42680);
+  --page:#0b0e1f; --panel:#151a33; --tile:#1d2347; --edge:#2c3560;
+  --ink:#f5f6fb; --muted:#b7bfd8; --mint:#5eead4; --pink:#db2777;
+  --violet:#a78bfa; --gold:#fbbf24;
+  --primary:linear-gradient(100deg,#7c3aed,#db2777);
   --stripe:linear-gradient(95deg,#803cf0,#e8499e,#ffab16);
   --v42-field:var(--tile); --v42-field-locked:var(--tile); --v42-options:var(--tile);
   --v42-text:var(--ink); --v42-border:var(--edge);
-  background:radial-gradient(ellipse at top right,#221841,transparent 52%),var(--page)!important;
+  background:var(--page)!important;
   color:var(--ink)!important; font-family:Inter,system-ui,sans-serif;
 }
-#engineer-app header {display:flex;align-items:center;gap:12px;background:#101327!important;border:0!important;box-shadow:none!important;padding:10px 16px;min-height:56px}
+#engineer-app header {display:flex;align-items:center;gap:12px;background:#020817!important;border:0!important;box-shadow:none!important;padding:10px 16px;min-height:56px}
 #engineerTitle {font-size:20px;letter-spacing:-.02em}
-#engineer-app #menuBtn {margin:0;background:transparent!important;border:0!important;color:var(--ink)!important;width:40px;min-height:40px}
+#engineer-app #menuBtn {margin:0;background:transparent!important;border:0!important;color:#f449c2!important;width:40px;min-height:40px}
 #engineer-app header .btn {margin-inline-start:auto!important;margin-inline-end:0!important;background:#102d29!important;color:var(--mint)!important;border:1px solid #217a69!important;border-radius:24px!important;padding:8px 14px}
 #engineer-app main {max-width:760px;margin-inline:auto;padding-inline:16px}
 #engineer-app #tabs {padding:4px;gap:4px;border-radius:16px;background:var(--panel)!important;border:1px solid var(--edge)}
@@ -39,7 +39,7 @@
 #engineer-app #startForm .trip-grid :is(input,.locked-field) {background:transparent!important;border:0!important;padding:4px 0!important;font-weight:700;min-height:34px!important}
 #engineer-app :is(#startForm,#finishForm,#settingsModal) .search-options {background:var(--tile)!important;color:var(--ink)!important;border-color:var(--edge)!important}
 #engineer-app :is(#startForm,#finishForm,#settingsModal) .search-options>* {background:var(--tile)!important;color:var(--ink)!important}
-#engineer-app :is(#startPhotoBtn,#finishPhotoBtn) {border:0!important;border-radius:14px!important;background:linear-gradient(115deg,#e99414,#d02580)!important;color:white!important}
+#engineer-app :is(#startPhotoBtn,#finishPhotoBtn) {border:0!important;border-radius:14px!important;background:linear-gradient(115deg,#b45309,#db2777)!important;color:white!important}
 #engineer-app :is(#startSubmitBtn,#finishSubmitBtn,#saveSettings) {background:var(--primary)!important;color:white!important;border:0!important;border-radius:16px!important;min-height:52px;font-weight:750;box-shadow:none!important}
 #engineer-app #finishForm :is(.computed,.task-location-card,.trip-summary,.overnight-option) {background:var(--tile)!important;color:var(--ink)!important;border-color:var(--edge)!important;border-radius:14px}
 #engineer-app #submitTaskLocationBtn {background:#103330!important;color:var(--mint)!important;border-color:#237d6e!important}
@@ -70,3 +70,17 @@
 #engineer-app #settingsModal :is(#enableRemindersBtn,#refreshListBtn,#syncNowBtn,#loginBtn) {background:var(--tile)!important;color:var(--violet)!important;border:1px solid var(--edge)!important;border-radius:14px!important}
 #engineer-app :is(#settingsModal,#startForm,#finishForm,#historySection) :is(input,select,button):focus-visible {outline:2px solid var(--violet);outline-offset:2px}
 #engineer-app #historyList .money {font-size:clamp(10px,2.7vw,14px)}
+
+#engineer-app :is(#startForm,#finishForm) .trip-panel {
+  background:linear-gradient(90deg,#7c3aed,#db2777) top/100% 3px no-repeat,var(--panel)!important;
+}
+#engineer-app :is(#startForm,#finishForm) .trip-panel:nth-of-type(2) {
+  background:linear-gradient(90deg,#5eead4,#db2777) top/100% 3px no-repeat,var(--panel)!important;
+}
+#engineer-app #startForm #task,#engineer-app #startForm #startKm,#engineer-app #finishForm #finishKm {
+  background:var(--panel)!important;border-color:var(--edge)!important;
+}
+#engineer-app :is(#startThumb,#finishThumb) {
+  box-sizing:border-box;display:block;width:100%;height:auto;max-height:65vh;
+  object-fit:contain;background:var(--page);border:1px solid var(--edge);border-radius:14px;margin:12px auto 0;
+}
