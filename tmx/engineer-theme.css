@@ -1,0 +1,72 @@
+/* Shared Engineer palette mirrors the native Trip and History screens. */
+#engineer-app {
+  --page:#0b0e1f; --panel:#151a32; --tile:#1e2445; --edge:#333e63;
+  --ink:#f5f5fd; --muted:#adb7d1; --mint:#60e4ce; --pink:#ff74b7;
+  --violet:#b298ff; --gold:#ffc142;
+  --primary:linear-gradient(100deg,#7939ed,#d42680);
+  --stripe:linear-gradient(95deg,#803cf0,#e8499e,#ffab16);
+  --v42-field:var(--tile); --v42-field-locked:var(--tile); --v42-options:var(--tile);
+  --v42-text:var(--ink); --v42-border:var(--edge);
+  background:radial-gradient(ellipse at top right,#221841,transparent 52%),var(--page)!important;
+  color:var(--ink)!important; font-family:Inter,system-ui,sans-serif;
+}
+#engineer-app header {display:flex;align-items:center;gap:12px;background:#101327!important;border:0!important;box-shadow:none!important;padding:10px 16px;min-height:56px}
+#engineerTitle {font-size:20px;letter-spacing:-.02em}
+#engineer-app #menuBtn {margin:0;background:transparent!important;border:0!important;color:var(--ink)!important;width:40px;min-height:40px}
+#engineer-app header .btn {margin-inline-start:auto!important;margin-inline-end:0!important;background:#102d29!important;color:var(--mint)!important;border:1px solid #217a69!important;border-radius:24px!important;padding:8px 14px}
+#engineer-app main {max-width:760px;margin-inline:auto;padding-inline:16px}
+#engineer-app #tabs {padding:4px;gap:4px;border-radius:16px;background:var(--panel)!important;border:1px solid var(--edge)}
+#engineer-app #tabs button {flex:1;margin:0;background:transparent!important;color:var(--muted)!important;min-height:44px;border-radius:12px!important}
+#engineer-app #tabs button.active {background:var(--primary)!important;color:white!important}
+#engineer-app :is(#startForm,#finishForm) {background:transparent!important;border:0!important;box-shadow:none!important}
+#engineer-app :is(.trip-panel,#historySection .card,#settingsModal .language-panel,#settingsModal .defaults-panel,#settingsModal .engineer-login-card,main>.card:has(#logList),#historyList .history-trip-card) {
+  color:var(--ink)!important;background:var(--stripe) top / 100% 4px no-repeat,var(--panel)!important;
+  border:1px solid var(--edge)!important;border-radius:20px!important;box-shadow:none!important;padding:16px;margin-block:12px;
+}
+#engineer-app .trip-panel h2,#engineer-app .defaults-panel h3 {font-size:18px;font-weight:750;letter-spacing:-.025em;margin:4px 0 14px}
+#engineer-app .trip-panel h2::before {content:'↗';display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#783ce1;color:white;margin-inline-end:8px}
+#engineer-app .trip-panel:nth-of-type(2) h2::before {content:'◉';background:#107971}
+#engineer-app :is(.trip-panel,.modal,.history-trip-card) label {text-transform:none!important;letter-spacing:normal!important;font-size:13px;font-weight:650;color:var(--muted)!important}
+#engineer-app .trip-grid>div {background:var(--tile)!important;padding:12px 10px;border-radius:14px}
+#engineer-app .trip-grid>div label {color:var(--mint)!important}
+#engineer-app .trip-grid>div:nth-child(2) label {color:var(--pink)!important}
+#engineer-app .trip-grid>div:nth-child(4) label {color:var(--gold)!important}
+#engineer-app :is(#settingsModal,#startForm,#finishForm,#historySection) :is(input:not([type=checkbox]),select,.locked-field) {
+  box-sizing:border-box;background:var(--page)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+  border:1px solid var(--edge)!important;border-radius:13px!important;box-shadow:none!important;
+  min-height:46px!important;height:auto!important;font-size:16px!important;padding:10px 12px!important;
+}
+#engineer-app #startForm .trip-grid :is(input,.locked-field) {background:transparent!important;border:0!important;padding:4px 0!important;font-weight:700;min-height:34px!important}
+#engineer-app :is(#startForm,#finishForm,#settingsModal) .search-options {background:var(--tile)!important;color:var(--ink)!important;border-color:var(--edge)!important}
+#engineer-app :is(#startForm,#finishForm,#settingsModal) .search-options>* {background:var(--tile)!important;color:var(--ink)!important}
+#engineer-app :is(#startPhotoBtn,#finishPhotoBtn) {border:0!important;border-radius:14px!important;background:linear-gradient(115deg,#e99414,#d02580)!important;color:white!important}
+#engineer-app :is(#startSubmitBtn,#finishSubmitBtn,#saveSettings) {background:var(--primary)!important;color:white!important;border:0!important;border-radius:16px!important;min-height:52px;font-weight:750;box-shadow:none!important}
+#engineer-app #finishForm :is(.computed,.task-location-card,.trip-summary,.overnight-option) {background:var(--tile)!important;color:var(--ink)!important;border-color:var(--edge)!important;border-radius:14px}
+#engineer-app #submitTaskLocationBtn {background:#103330!important;color:var(--mint)!important;border-color:#237d6e!important}
+#engineer-app #settingsModal {background:#080a17e8!important;padding:0;align-items:stretch;justify-content:center}
+#engineer-app #settingsModal .modal {width:min(100%,640px);max-height:100dvh;overflow-y:auto;background:var(--page)!important;border:0!important;color:var(--ink)!important;border-radius:0!important;padding:16px}
+#engineer-app #settingsModal .language-panel {display:block;background:linear-gradient(90deg,#0da6aa,#7954ec) top/100% 4px no-repeat,var(--panel)!important}
+#engineer-app #settingsModal .default-pair {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#engineer-app #settingsModal .default-pair>* {min-width:0}
+#engineer-app #settingsModal #saveSettings {position:sticky;bottom:0;z-index:2;width:100%}
+#engineer-app #historySection .history-totals {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#engineer-app #historySection [hidden] {display:none!important}
+#engineer-app .history-totals>div,#engineer-app #balanceGrid .balance-box {background:var(--tile)!important;border-radius:14px;padding:12px;border:0}
+#engineer-app .history-totals small {color:var(--violet);display:block}
+#engineer-app .history-totals strong {font-size:18px}
+#engineer-app .history-totals>div:last-child {color:var(--mint);background:#11292d!important}
+#engineer-app #historySection .card:has(#historyList) {padding:0;border:none!important;background:transparent!important}
+#engineer-app #historySection :is(#historyClearMonthBtn,#historyPhotosToggle,#historyMonth) {background:#261d45!important;color:#ded5ff!important;border:1px solid #7553bb!important;border-radius:14px!important}
+#engineer-app .trip-strip {display:flex;align-items:baseline;justify-content:space-between;gap:6px;background:var(--tile);border-radius:12px;padding:9px 10px;margin-top:6px;font-weight:650;font-size:clamp(12px,3vw,15px)}
+#engineer-app .trip-strip span {min-width:0;overflow-wrap:anywhere}
+#engineer-app .trip-strip b {color:var(--violet)}
+#engineer-app .trip-strip span:nth-child(2) b {color:var(--pink)}
+#engineer-app .trip-strip.metrics {font-size:clamp(10px,2.7vw,14px);gap:3px}
+#engineer-app .trip-strip.metrics span,#engineer-app .trip-strip.money span {white-space:nowrap}
+#engineer-app .trip-strip.metrics b {color:var(--muted)}
+#engineer-app .trip-strip.money span:last-child,#engineer-app .trip-strip.money span:last-child b {color:var(--mint)}
+#engineer-app #historyList:not(.history-photos-hidden) .audit-row {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#engineer-app #historyList .audit-thumb {width:100%;height:auto;max-height:280px;object-fit:contain;border-radius:14px}
+#engineer-app #settingsModal :is(#enableRemindersBtn,#refreshListBtn,#syncNowBtn,#loginBtn) {background:var(--tile)!important;color:var(--violet)!important;border:1px solid var(--edge)!important;border-radius:14px!important}
+#engineer-app :is(#settingsModal,#startForm,#finishForm,#historySection) :is(input,select,button):focus-visible {outline:2px solid var(--violet);outline-offset:2px}
+#engineer-app #historyList .money {font-size:clamp(10px,2.7vw,14px)}

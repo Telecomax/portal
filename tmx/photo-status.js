@@ -3,7 +3,7 @@ import {session} from './client.js';
 const header=document.querySelector('header');
 if(header&&document.getElementById('startSubmitBtn')){
  const button=document.createElement('button');button.type='button';button.className='btn';button.textContent='Trip photos';button.style.marginLeft='auto';
- header.insertBefore(button,document.getElementById('menuBtn'));
+ header.append(button);
  const dialog=document.createElement('dialog');dialog.style.cssText='width:min(680px,94vw);max-height:80vh;overflow:auto;border:1px solid #667085;border-radius:16px;padding:24px;background:var(--panel,#101827);color:inherit';
  const title=document.createElement('h2');title.textContent='Trip photos';const list=document.createElement('div'),close=document.createElement('button');close.textContent='Close';close.className='btn';close.onclick=()=>dialog.close();dialog.append(title,list,close);document.body.append(dialog);
  const status=job=>!job?'Not submitted':job.phase==='done'?'Uploaded':job.phase==='confirm'?'Awaiting confirmation':'Pending upload';

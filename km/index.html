@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Telecomax KM Tracker</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0E0E10">
+<meta name="theme-color" content="#0b0e1f">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -1417,8 +1417,9 @@ body.tmx-checking-trip #finishSection{display:none!important}
 .trip-grid input{width:100%;min-width:0}.trip-grid .hint{font-size:.75rem}.trip-grid .hint:not(.validation-error){display:none!important}
 #finishForm [hidden]{display:none!important}
 #startSubmitBtn,#finishSubmitBtn{position:sticky;bottom:env(safe-area-inset-bottom,0);background:linear-gradient(105deg,#7939ed,#d42680);color:white;border-radius:16px}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="/tmx/engineer-theme.css">
+</head>
+<body id="engineer-app">
 
 <div id="engineerLoginBuffer" class="login-buffer-overlay" aria-hidden="true">
   <div class="login-buffer-box" role="status" aria-live="polite">
@@ -1430,12 +1431,8 @@ body.tmx-checking-trip #finishSection{display:none!important}
 
 
 <header>
-  <div class="brand">
-    <div class="brand-dot"></div>
-    <span class="brand-name">TELECOMAX</span>
-    <span class="brand-sub">KM Tracker</span>
-  </div>
   <button id="menuBtn" class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+  <strong id="engineerTitle" data-i18n>Trip App</strong>
 </header>
 
 <!-- SIDE MENU -->
@@ -1625,7 +1622,8 @@ body.tmx-checking-trip #finishSection{display:none!important}
 
   <!-- HISTORY SECTION -->
   <section class="section" id="historySection">
-    <div class="page-header"><span class="page-header-icon">📊</span><span class="page-header-title">History</span></div>
+
+    <div class="history-totals" id="historyTotals" hidden><div><small data-i18n>Total KM</small><strong id="historyTotalKm"></strong></div><div><small data-i18n>Total Amount</small><strong id="historyTotalAmount"></strong></div></div>
     <div class="card">
       <div class="hint" id="historyWhoami"></div>
       <label>Filter by Month</label>
@@ -1796,14 +1794,14 @@ body.tmx-checking-trip #finishSection{display:none!important}
   <div class="modal">
     <button class="close" id="closeSettings">✕</button>
     <h2 data-i18n="Settings">Settings</h2>
-    <label data-i18n="Language">Language</label>
+    <section class="language-panel"><label for="languageSelect" data-i18n="Language">Language</label>
     <select id="languageSelect">
       <option value="en">English</option>
       <option value="ar">العربية</option>
     </select>
     <div class="hint" data-i18n="Choose the app language. The interface will switch between English and Arabic.">Choose the app language. The interface will switch between English and Arabic.</div>
 
-    <div class="engineer-login-card">
+    </section><div class="engineer-login-card">
       <div class="engineer-login-head">
         <div class="engineer-login-icon">↗</div>
         <div>
@@ -1821,25 +1819,27 @@ body.tmx-checking-trip #finishSection{display:none!important}
       <label>4-digit PIN</label>
       <input type="password" inputmode="numeric" maxlength="4" id="loginPin" autocomplete="current-password" placeholder="••••">
 
-      <label>Project</label>
-      <select id="projectNameSelect"><option value="">Sign in to load projects</option></select>
-
-      <label>Default Driver</label>
+      <button type="button" class="engineer-login-btn" id="loginBtn">Log in</button>
+      <div class="engineer-login-status" id="loginStatus">Secure employee access</div>
+    </div>
+    <section class="defaults-panel"><h3 data-i18n>KM trip defaults</h3><label for="defaultDriver" data-i18n>Default Driver</label>
       <div class="search-select" id="defaultDriverSearchWrap">
         <input type="text" id="defaultDriver" placeholder="Search or select driver" autocomplete="off">
         <div class="search-options" id="defaultDriverOptions"></div>
       </div>
 
-      <label for="defaultTripType" data-i18n>Trip type</label>
+<div class="default-pair"><div><label for="defaultTripType" data-i18n>Trip type</label>
       <select id="defaultTripType"><option value="normal">Normal Trip</option><option value="unlocated_car">Unlocated Car</option><option value="item_transfer">Item Transfer</option></select>
-      <button type="button" class="engineer-login-btn" id="loginBtn">Log in</button>
-      <div class="engineer-login-status" id="loginStatus">Secure employee access</div>
-    </div>
-    <button class="save-btn" id="saveSettings">Save Settings</button>
+</div><div>      <label>Project</label>
+      <select id="projectNameSelect"><option value="">Sign in to load projects</option></select>
+
+</div></div></section>
+
     <button type="button" class="save-btn" style="background:#374151;margin-top:8px;" id="enableRemindersBtn">🔔 Enable Finish Reminders</button>
     <div class="hint" id="reminderStatus"></div>
     <button type="button" class="save-btn" style="background:#374151;margin-top:8px;" id="refreshListBtn">📋 Refresh Engineer/Driver list</button>
     <button type="button" class="save-btn" style="background:#374151;margin-top:8px;" id="syncNowBtn">🔄 Sync pending now</button>
+    <button class="save-btn" id="saveSettings">Save Settings</button>
   </div>
 </div>
 
@@ -1948,6 +1948,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- language / localization ----------
 const I18N = {
   ar: {
+    'Trip App':'تطبيق الرحلات','Trip History':'سجل الرحلات','KM trip defaults':'إعدادات الرحلة الافتراضية','Total Amount':'إجمالي المبلغ','F&B':'ذهاب وعودة','Hours':'ساعات','Rate':'التعريفة','Amount':'المبلغ','Driver':'السائق','Project':'المشروع','Area':'المنطقة','Task':'المهمة','Default Driver':'السائق الافتراضي',
     'Trip Details':'تفاصيل الرحلة','Start Odometer':'عداد البداية','Finish Odometer':'عداد النهاية','Trip type':'نوع الرحلة','Normal Trip':'رحلة عادية','Unlocated Car':'سيارة غير محددة الموقع','Item Transfer':'نقل أغراض','Driver working governorate':'محافظة عمل السائق','Driver visited an additional governorate':'زار السائق محافظة إضافية',
     'Settings':'الإعدادات','Language':'اللغة','English':'English','العربية':'العربية',
     'Choose the app language. The interface will switch between English and Arabic.':'اختر لغة التطبيق. سيتم تغيير واجهة التطبيق بين الإنجليزية والعربية.',
@@ -2229,6 +2230,9 @@ function showTab(which, skipFinishLoad = false){
   if (which==='start' && $('tabStartBtn').disabled) which = 'finish';
   if (which==='finish' && $('tabFinishBtn').disabled) which = 'start';
   const mainWorkflow = which==='start' || which==='finish';
+  const title=mainWorkflow?'Trip App':which==='history'?'Trip History':which==='finance'?'Finance':'Admin';
+  $('engineerTitle').dataset.enText=title;
+  $('engineerTitle').textContent=settings.language==='ar'?(I18N.ar[title]||title):title;
   $('tabs').style.display = mainWorkflow ? 'flex' : 'none';
   $('lockNote').style.display = mainWorkflow ? ($('lockNote').textContent ? 'block' : 'none') : 'none';
   $('tabStartBtn').classList.toggle('active', which==='start');
@@ -3895,32 +3899,29 @@ function renderHistory(data){
   $('balBalance').classList.toggle('negative', balance < 0);
 
   const trips = data.trips || [];
+  $('historyTotals').hidden=false;
+  $('historyTotalKm').textContent=trips.reduce((sum,t)=>sum+Number(t.totalKm||0),0).toLocaleString();
+  $('historyTotalAmount').textContent=trips.reduce((sum,t)=>sum+Number(t.amountSpent||0),0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' EGP';
   if (!trips.length){
     $('historyList').innerHTML = '<div class="empty">No trips recorded yet for this engineer.</div>';
     return;
   }
   $('historyList').innerHTML = trips.map(t => {
     const statusBadge = t.status === 'Completed' ? 'synced' : 'awaiting';
-    const amountText = t.amountSpent ? Number(t.amountSpent).toFixed(2) + ' EGP' : '—';
-    const startThumb = t.startPhotoThumb || t.startPhoto
-      ? `<img class="audit-thumb history-audit-thumb" src="${t.startPhotoThumb || t.startPhoto}" data-full="${t.startPhoto || t.startPhotoThumb}" alt="start odometer photo" loading="lazy">`
-      : '<span class="hint">No start photo</span>';
-    const finishThumb = t.finishPhotoThumb || t.finishPhoto
-      ? `<img class="audit-thumb history-audit-thumb" src="${t.finishPhotoThumb || t.finishPhoto}" data-full="${t.finishPhoto || t.finishPhotoThumb}" alt="finish odometer photo" loading="lazy">`
-      : '<span class="hint">No finish photo</span>';
+    const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const field=(label,value)=>`<span><b>${safe(settings.language==='ar'?(I18N.ar[label]||label):label)}</b> ${safe(value??'—')}</span>`;
+    const photo=(url,full,alt)=>url?`<img class="audit-thumb history-audit-thumb" src="${safe(url)}" data-full="${safe(full||url)}" alt="${alt}" loading="lazy">`:'—';
+    const startThumb=photo(t.startPhotoThumb||t.startPhoto,t.startPhoto,'Start odometer');
+    const finishThumb=photo(t.finishPhotoThumb||t.finishPhoto,t.finishPhoto,'Finish odometer');
+    const areas=taskLocationsForTrip(t).map(x=>[x.governorate,x.city].filter(Boolean).join(' / ')).filter(Boolean);
     return `
       <div class="admin-trip-card history-trip-card">
-        <div class="top-row">
-          <strong>${t.date || '—'} · ${t.projectName ? t.projectName+' · ' : ''}${t.area || 'No area'} · ${t.task || 'No task'}</strong>
-          <span class="badge ${statusBadge}">${t.status || '—'}</span>
-        </div>
-        <div class="sub-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center;">
-          <span><strong>Trip KM</strong><br>${t.tripKm||0}</span>
-          <span><strong>F&amp;B</strong><br>${t.forthBack||0}</span>
-          <span><strong>Total KM</strong><br>${t.totalKm||0}</span>
-        </div>
-        <div class="sub-row" style="margin-top:10px;"><strong>Amount spent:</strong> <span class="amount">${amountText}</span></div>
-        <div class="sub-row" style="margin-top:6px;"><strong>Driver Name:</strong> ${t.driver || '—'}</div>
+        <div class="top-row"><strong>${safe(t.date)} · ${safe(tripTypeLabel(t.tripType))}</strong><span class="badge ${statusBadge}">${safe(t.status)}</span></div>
+        <div class="trip-strip">${field('Engineer',t.engineer)}${field('Project',t.projectName)}</div>
+        <div class="trip-strip">${field('Driver',t.driver)}${field('Task',t.task)}</div>
+        <div class="trip-strip">${field('Area',[...new Set(areas)].join(', ')||t.area||'—')}</div>
+        <div class="trip-strip metrics">${field('Trip KM',t.tripKm||0)}${field('F&B',t.forthBack||0)}${field('Total KM',t.totalKm||0)}${field('Hours',t.staticHours||0)}</div>
+        <div class="trip-strip money">${field('Rate',t.rateDisplay||'—')}${field('Amount',Number(t.amountSpent||0).toFixed(2)+' EGP')}</div>
         <div class="audit-row">
           <div class="audit-col">
             <div class="audit-lbl">Start KM: <strong>${t.startKm||'—'}</strong></div>
