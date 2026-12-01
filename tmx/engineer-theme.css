@@ -84,3 +84,32 @@
   box-sizing:border-box;display:block;width:100%;height:auto;max-height:65vh;
   object-fit:contain;background:var(--page);border:1px solid var(--edge);border-radius:14px;margin:12px auto 0;
 }
+
+/* Use image-backed surfaces so mobile automatic darkening does not remap UI fills. */
+@media (forced-colors: none) {
+:root {
+  color-scheme:only dark!important;
+  --paint-page:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPg5pMHAABgADkqWX/ZAAAAAElFTkSuQmCC");
+  --paint-panel:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQlTIGAACqAGOjdoozAAAAAElFTkSuQmCC");
+  --paint-tile:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQVXYHAADoAIiAWy3aAAAAAElFTkSuQmCC");
+  --paint-header:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg4hAHAAAxACKWowxoAAAAAElFTkSuQmCC");
+  --paint-primary:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAABCAIAAAC+O+cgAAABf0lEQVR4nC3ChzqCARQGYHcjKg0VdWNW9kgIhcoWZbWQ1USkjIa991734Dvn733eAr3uD2t1v/ynjn7Xa/ELG7Sf/KORN2nf+VszfcWW8hdsLX/mT235jwb60E7v0Vh2x2876E0nvcYueoWmskvs1lzw8x56hr2aU6FZc4IWzTE/6lNjDvvVWRxQZ4RWdZof2uiBXYX7OKja46khPqxK8t0RmsDR0h0cK93m8fH8rQm66aAbOKmM8egUjaBTGUYXDeG0MsjXZxS4NktXcU6xIpxXLKNbEeBLHjkuole+gD65X+iX+7h3gXoWZejGJdk8nwvwZdksn1mh07ha4uLONTq1TicxSB0YKpnAsHScj0XoKEalIxijw7ghHeKDmxK0b1EbxiVW4bZkAHck/bwvIUYL7orNmBT3ClPiHt69R024X9yFB8WdvOMw35im7RlqwGxRG2/N0ZYj2ozHtAlPihrxVNTA689oHZ6LavGC6vFSVMOrrwqx6ppW4k1hBf4Dc06OEJif4jQAAAAASUVORK5CYII=");
+  --paint-camera:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAABCAIAAAC+O+cgAAABYUlEQVR4nDXCZVtTARgGYL6KAgqIItLCBmNjLIgFI7cBCxhYdBl0wx+jlFRCNynp+DM873POua87brn9CccvR+JXIk/5mbotYVUmcpJsxedr8gUnr4XlejiFU2XoJaf9UAZf8Wv8GUyXAXzDGbgReLvRoszkLNxsztbmcO5WE+Zp87f8+G5bFqh9hbjj07FeerEId73FbNhtxBL8JY2ywcSl+BvrzVzGlj2sQyvb2L5fqyznCjyoqdRWsePA4zj0OLWuw2p0/5HVareHa/7KWumq09ZHZUPUiY3KmNMbc6CP/cp/VU3czC14VIkBDnLoqCJ0LMPcKsvbTtQRaW/njlP1+1MbfsAz20f+dGZVfsb/1k5p6dJ2n8ue8zLs1fZdmLGfB5SXpYM8xMPSNHxl+sJf+duVUV4bv/OILBnFGzkmDeM8gbeGSVmMUzx9J2fuipSzPHeP+nntAj7oFx90uISPrAREkE9wePYAAAAASUVORK5CYII=");
+  --paint-meter:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAABCAIAAAC+O+cgAAAChklEQVR4nBXChVpaARgA0L3NutOV6+5Ou7sRBUFKREFaEAEpkRakS1o6BHvd21Psv+c7uyr+lSr+lir/FGHV72LVr9Xqn7BQ86NQ871Q+y0P677m677k6j8jGz5lGz5mGz9kGncyTXA73byVbt5Mt2ymWjZSreup1rVkGywl2ouJ9tVEx2q8oxDvzMc7cytdWWR3JtadjvWkorA3Ge1NRPriyP6VcH8sPBANQVQkhAoHUaHgYBAG0IEAejkw5F+Gwz7/sNeP8UAf1u3DunwjTi/EObw4uwdv8+Ct7lG45CZYXASziwgXnSSTk2R0ko0OssFB0dspOvsY1NqoGht1wTautkLavJWmWppQQsukwjIpt9BlZsiYMzOki1MSJFNsYs6amCIjawbJFhrYAgNnGuq5fD2Xp+dxdZDP0fLZ2mkW1AiYGsGURshYENIXZuCkWjShFtHmZ+H4vJiqEo+pJJCilJKVUpJiDhIVMoJcNiqX46FMgZMpRmRK7BxUYaSqYen8EJSo0RL1oGQBJYaaAbGmf1bTN6vtFUFdj0jXPaPvQho6hYYOobEdCkxtAlPr9GIL0tzMNzfxLY18SwNvCdbzrHVcay3XVsux1XDs1Rx7FdsBK9nOCpbzPcsF3zHdb5nuN1Oe10jvK4b3JcP3AtL9z+n+Z/Tlp5Mw8GQi8Hgi+AjSQg9poQe00P3x8D1k5C41cocavT0GY7fGYjcpKzeQ8evk+DVy4ioJJq+QkpeJqUvEVDkxXU5IXyRkLhAy50ez8Bw+dxafK8Pny3D5M7jCaVzh1MgqPDlSPIEtHseWjmHg2lHM2pHh9cPIjUNDGweHNg9A9NZ+9Na+we29yJ09qJ3dqP+swsqQJU/GvQAAAABJRU5ErkJggg==");
+  --paint-disabled:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPQNPIFAAEwAKkEVvKhAAAAAElFTkSuQmCC");
+}
+html:root,#engineer-app,#engineer-app #settingsModal .modal {background:var(--paint-page) repeat #0b0e1f!important;color-scheme:only dark!important}
+html:not(.portal-sso-pending) #engineer-app::before {content:none}
+#engineer-app header {background:var(--paint-header) repeat #020817!important;backdrop-filter:none!important}
+#engineer-app :is(#startSection,#finishSection,#historySection) {background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#engineer-app :is(#startForm,#finishForm) .trip-panel,#engineer-app #settingsModal .defaults-panel,#engineer-app #historyList .history-trip-card {
+  background:var(--paint-primary) top/100% 3px no-repeat,var(--paint-panel) repeat #151a33!important
+}
+#engineer-app :is(#startForm,#finishForm) .trip-panel:nth-of-type(2),#engineer-app #settingsModal .language-panel {
+  background:var(--paint-meter) top/100% 3px no-repeat,var(--paint-panel) repeat #151a33!important
+}
+#engineer-app .trip-grid>div,#engineer-app .trip-strip,#engineer-app .history-totals>div:first-child {background:var(--paint-tile) repeat #1d2347!important}
+#engineer-app #tabs button.active,#engineer-app :is(#startSubmitBtn,#finishSubmitBtn,#saveSettings) {background:var(--paint-primary) center/100% 100% no-repeat #7c3aed!important}
+#engineer-app :is(#startPhotoBtn,#finishPhotoBtn) {background:var(--paint-camera) center/100% 100% no-repeat #b45309!important}
+#engineer-app :is(#startSubmitBtn,#finishSubmitBtn,#saveSettings):disabled {background:var(--paint-disabled) repeat #29324d!important}
+}
