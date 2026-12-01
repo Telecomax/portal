@@ -1406,7 +1406,18 @@ body.tmx-checking-trip #startSection,
 body.tmx-checking-trip #finishSection{display:none!important}
 </style>
 <meta name="tmx-migration-build" content="2026-10-09-github-km">
-</head>
+<style>
+#startForm,#finishForm{background:none;border:0;box-shadow:none;padding:0;color:#f4f5fc}
+.trip-panel{background:linear-gradient(90deg,#823ced,#e4439d,#ffa115) top/100% 4px no-repeat,#151a32;border:1px solid #343e63;border-radius:20px;padding:18px;margin-bottom:14px}
+.type-badge{display:inline-block;background:#251d43;color:#d8caff;border-radius:14px;padding:4px 10px;margin-bottom:10px}
+.trip-panel h2{font-size:1.13rem;color:#f4f5fc;margin:4px 0 14px}
+.trip-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:8px}
+.trip-grid>div{background:#1e2445;border-radius:14px;padding:8px;min-width:0}
+.trip-grid label{color:#61e2cf}.trip-grid>div:nth-child(2) label{color:#fa6fb6}.trip-grid>div:nth-child(4) label{color:#ffc646}
+.trip-grid input{width:100%;min-width:0}.trip-grid .hint{font-size:.75rem}.trip-grid .hint:not(.validation-error){display:none!important}
+#finishForm [hidden]{display:none!important}
+#startSubmitBtn,#finishSubmitBtn{position:sticky;bottom:env(safe-area-inset-bottom,0);background:linear-gradient(105deg,#7939ed,#d42680);color:white;border-radius:16px}
+</style></head>
 <body>
 
 <div id="engineerLoginBuffer" class="login-buffer-overlay" aria-hidden="true">
@@ -1512,19 +1523,20 @@ body.tmx-checking-trip #finishSection{display:none!important}
 <!-- START SECTION -->
   <section class="section active" id="startSection">
     <form class="card" id="startForm" autocomplete="off">
-      <label data-i18n="Engineer">Engineer</label>
+      <section class="trip-panel"><h2 data-i18n>Trip Details</h2><strong id="startTypeBadge" class="type-badge"></strong><div class="trip-grid"><div><label data-i18n="Engineer">Engineer</label>
       <div class="locked-field" id="startEngineerDisplay">— not logged in —</div>
       <div class="hint" id="startEngineerHint">This is locked to your login. Not you? Switch in ☰ Menu → Settings.</div>
 
+</div><div><label data-i18n>Project</label><strong id="tripProject"></strong></div><div>
       <label data-i18n="Driver Name">Driver Name</label>
       <div class="search-select" id="driverSearchWrap">
         <input type="text" id="driver" placeholder="Search or select driver" autocomplete="off">
         <div class="search-options" id="driverOptions"></div>
       </div>
       <div class="hint" id="startDriverHint">Start typing to search registered drivers.</div>
-      <label>Vehicle ID</label>
+      </div><div><label>Vehicle ID</label>
       <div class="search-select"><input type="text" id="vehicle" placeholder="Search or select vehicle" autocomplete="off"><div class="search-options" id="vehicleOptions"></div></div>
-      <div class="hint" id="vehicleHint">Select the vehicle assigned to this driver.</div>
+      <div class="hint" id="vehicleHint">Select the vehicle assigned to this driver.</div></div></div>
 
       <div class="row2">
         <div>
@@ -1539,7 +1551,7 @@ body.tmx-checking-trip #finishSection{display:none!important}
 <label data-i18n="Task *">Task *</label>
       <input type="text" id="task" name="tmx_task_entry" placeholder="e.g. Travel to site / complaint" autocomplete="off" aria-autocomplete="none" data-lpignore="true" autocapitalize="sentences" autocorrect="off" spellcheck="false" required>
 
-      <label data-i18n="Start KM *">Start KM *</label>
+      </section><section class="trip-panel"><h2 data-i18n>Start Odometer</h2><label data-i18n="Start KM *">Start KM *</label>
       <div class="km-row">
         <input type="number" id="startKm" inputmode="numeric" placeholder="Odometer reading" required>
         <div id="startPhotoBlock">
@@ -1548,21 +1560,21 @@ body.tmx-checking-trip #finishSection{display:none!important}
       </div>
       <div class="photo-missing" id="startPhotoMissing">Required — photo of the dashboard right now</div>
 
-      <button type="submit" class="submit-btn" id="startSubmitBtn">▶ Submit Start</button>
+      </section><button type="submit" class="submit-btn" id="startSubmitBtn">▶ Submit Start</button>
     </form>
   </section>
 
   <!-- FINISH SECTION -->
   <section class="section" id="finishSection">
     <form class="card" id="finishForm">
-      <label>Which trip are you finishing? *</label>
+      <section class="trip-panel"><h2 data-i18n>Trip Details</h2><label>Which trip are you finishing? *</label>
       <select id="openTripSelect" required>
         <option value="">— Select an open trip —</option>
       </select>
       <div class="empty" id="noOpenTrips" style="display:none;">No open trips found. Start a trip first.</div>
       <div class="trip-summary" id="tripSummary" style="display:none;"></div>
 
-      <label data-i18n="Finish KM *">Finish KM *</label>
+      </section><section class="trip-panel"><h2 data-i18n>Finish Odometer</h2><label data-i18n="Finish KM *">Finish KM *</label>
       <div class="km-row">
         <input type="number" id="finishKm" inputmode="numeric" placeholder="Odometer reading" required>
         <div id="finishPhotoBlock">
@@ -1571,6 +1583,8 @@ body.tmx-checking-trip #finishSection{display:none!important}
       </div>
       <div class="photo-missing" id="finishPhotoMissing">Required — photo of the dashboard right now</div>
 
+      <label id="extraVisitRow" hidden><input type="checkbox" id="extraVisit"><span data-i18n>Driver visited an additional governorate</span></label>
+      <div id="driverGovRow" hidden><label for="driverGov" data-i18n>Driver working governorate</label><select id="driverGov"></select></div>
       <div class="task-location-card" id="taskLocationCard">
         <div class="task-location-head">
           <div>
@@ -1605,7 +1619,7 @@ body.tmx-checking-trip #finishSection{display:none!important}
         </div>
       </div>
 
-      <button type="submit" class="submit-btn" id="finishSubmitBtn">⏹ Submit Finish</button>
+      </section><button type="submit" class="submit-btn" id="finishSubmitBtn">⏹ Submit Finish</button>
     </form>
   </section>
 
@@ -1816,6 +1830,8 @@ body.tmx-checking-trip #finishSection{display:none!important}
         <div class="search-options" id="defaultDriverOptions"></div>
       </div>
 
+      <label for="defaultTripType" data-i18n>Trip type</label>
+      <select id="defaultTripType"><option value="normal">Normal Trip</option><option value="unlocated_car">Unlocated Car</option><option value="item_transfer">Item Transfer</option></select>
       <button type="button" class="engineer-login-btn" id="loginBtn">Log in</button>
       <div class="engineer-login-status" id="loginStatus">Secure employee access</div>
     </div>
@@ -1932,6 +1948,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- language / localization ----------
 const I18N = {
   ar: {
+    'Trip Details':'تفاصيل الرحلة','Start Odometer':'عداد البداية','Finish Odometer':'عداد النهاية','Trip type':'نوع الرحلة','Normal Trip':'رحلة عادية','Unlocated Car':'سيارة غير محددة الموقع','Item Transfer':'نقل أغراض','Driver working governorate':'محافظة عمل السائق','Driver visited an additional governorate':'زار السائق محافظة إضافية',
     'Settings':'الإعدادات','Language':'اللغة','English':'English','العربية':'العربية',
     'Choose the app language. The interface will switch between English and Arabic.':'اختر لغة التطبيق. سيتم تغيير واجهة التطبيق بين الإنجليزية والعربية.',
     
@@ -2039,6 +2056,7 @@ function engineerSessionError_(data){
 
 
 function fillSettingsForm(){
+  $('defaultTripType').value=settings.tripType||'normal';
   $('languageSelect').value = settings.language || 'en';
   $('loginEngineerSelect').value = settings.engineer || '';
   $('loginPin').value = settings.pin || '';
@@ -2119,6 +2137,7 @@ $('loginBtn').onclick = async () => {
       engineerSessionName = data.engineer || name;
       sessionStorage.setItem('tmx_km_engineer_token', engineerSessionToken);
       sessionStorage.setItem('tmx_km_engineer_name', engineerSessionName);
+      settings.tripType=$('defaultTripType').value;
       settings.defaultDriver = $('defaultDriver').value.trim();
       settings.language = $('languageSelect').value || settings.language || 'en';
       saveSettingsToStorage(settings);
@@ -2161,6 +2180,18 @@ $('saveSettings').onclick = async () => {
   const driverName = $('defaultDriver').value.trim();
   const language = $('languageSelect').value || 'en';
   if (!engineer) return toast('Select your name');
+  if (engineerSessionToken && engineer===settings.engineer && projectName) {
+    const selected=driverName && findRegisteredName(driverName,getCachedLists().drivers);
+    if(driverName && !selected) return toast(settings.language==='ar'?'اختر سائقاً مسجلاً':'Select a registered driver');
+    settings.defaultDriver=selected||'';
+    settings.projectName=projectName;
+    settings.tripType=$('defaultTripType').value;
+    $('driver').value=settings.defaultDriver;
+    setLanguage(language);
+    updateLockState();
+    $('settingsModal').style.display='none';
+    return;
+  }
   if (!pin) return toast('Enter your PIN');
   if (engineerSessionToken && !projectName) return toast('Select a Project Name');
   $('saveSettings').disabled = true;
@@ -2174,6 +2205,7 @@ $('saveSettings').onclick = async () => {
     sessionStorage.setItem('tmx_km_engineer_token', engineerSessionToken);
     sessionStorage.setItem('tmx_km_engineer_name', engineerSessionName);
     settings.projectName = projectName;
+    settings.tripType=$('defaultTripType').value;
     settings.defaultDriver = driverName;
     settings.language = language;
     saveSettingsToStorage(settings);
@@ -2283,7 +2315,14 @@ async function syncOpenTripStateFromServer(){
   }
 }
 
+function tripTypeLabel(type){
+  const name=({item_transfer:'Item Transfer',unlocated_car:'Unlocated Car'})[type]||'Normal Trip';
+  return settings.language==='ar'?I18N.ar[name]:name;
+}
 function updateLockState(){
+  $('startTypeBadge').textContent=tripTypeLabel(settings.tripType);
+  $('vehicle').disabled=(settings.tripType||'normal')!=='normal';
+  $('tripProject').textContent=settings.projectName||'—';
   const loggedIn = !!(settings.engineer && engineerSessionToken);
   const hasOpen = localOpenTripsForCurrentUser().length > 0;
   $('tabStartBtn').disabled = !loggedIn || hasOpen;
@@ -2426,7 +2465,7 @@ async function refreshLists(silent){
     const res = await TMX.fetch(settings.scriptUrl + '?action=config');
     const data = await res.json();
     if (data.engineers || data.drivers){ const project=$('projectNameSelect'),previous=project.value||settings.projectName; project.replaceChildren(new Option('Select your project','')); for(const code of data.projects||[])project.add(new Option(code,code)); project.value=previous;
-      setCachedLists({ engineers: data.engineers||[], drivers: data.drivers||[], driverDefaults: data.driverDefaults||{}, areas: data.areas||[], vehicles:data.vehicles||[], driverVehicles:data.driverVehicles||{} });
+      setCachedLists({ engineers: data.engineers||[], drivers: data.drivers||[], driverIds:data.driverIds||{}, governorates:data.governorates||[], driverDefaults: data.driverDefaults||{}, areas: data.areas||[], vehicles:data.vehicles||[], driverVehicles:data.driverVehicles||{} });
       populateAreaList(data.areas||[]);
       populateDriverList(data.drivers||[], $('driver').value || settings.defaultDriver);
       syncVehicleForSelectedDriver();
@@ -2600,9 +2639,9 @@ function driverAllowsGallery(driverName){
 function currentDriverAllowsGallery(which){
   if(which==='finish'){
     const trip=openTripsCache.find(t=>String(t.tripId)===String($('openTripSelect')?.value||''));
-    return driverAllowsGallery(trip?.driver);
+    return (trip?.tripType||'normal')!=='normal' || driverAllowsGallery(trip?.driver);
   }
-  return driverAllowsGallery($('driver')?.value);
+  return (settings.tripType||'normal')!=='normal' || driverAllowsGallery($('driver')?.value);
 }
 let pendingPhotoSource=null;
 function closePhotoSourceDialog(){
@@ -2900,15 +2939,26 @@ $('openTripSelect').addEventListener('change', () => {
   const trip = openTripsCache.find(t => t.tripId === $('openTripSelect').value);
   if (trip){
     $('tripSummary').style.display='block';
-    $('tripSummary').textContent = `Started ${trip.startedAt ? new Date(trip.startedAt).toLocaleString() : ''} · Driver: ${trip.driver||'—'} · Task: ${trip.task||'—'}`;
+    $('tripSummary').textContent = `${tripTypeLabel(trip.tripType)} · Started ${trip.startedAt ? new Date(trip.startedAt).toLocaleString() : ''} · Driver: ${trip.driver||'—'} · Task: ${trip.task||'—'}`;
   } else {
     $('tripSummary').style.display='none';
   }
+  const newTripId=trip?.tripId||'';
+  const changed=$('driverGov').dataset.tripId!==newTripId;
+  const previousGov=changed?'':$('driverGov').value;
+  $('driverGov').dataset.tripId=newTripId;
+  if(changed) $('extraVisit').checked=false;
+  $('extraVisitRow').hidden=trip?.tripType!=='unlocated_car';
+  $('driverGovRow').hidden=trip?.tripType!=='item_transfer' && !(trip?.tripType==='unlocated_car' && $('extraVisit').checked);
+  $('driverGov').replaceChildren(new Option('—',''), ...(getCachedLists().governorates||[]).map(g=>new Option(g,g)));
+  $('driverGov').value=previousGov;
+  $('taskLocationCard').hidden=trip?.tripType==='item_transfer';
   renderTaskLocations(trip||null);
   recalcFinish();
 });
 
 // ---------- computed fields (finish) ----------
+$('extraVisit').onchange=()=>{ $('driverGovRow').hidden=!$('extraVisit').checked; $('driverGov').value=''; };
 function recalcFinish(){
   const trip = openTripsCache.find(t => String(t.tripId) === String($('openTripSelect').value));
   const selectedDriver=String(trip?.driver||'').trim().toLowerCase();
@@ -2922,7 +2972,7 @@ function recalcFinish(){
   // legacy/local value from ever displaying above the agreed F&B maximum.
   const serverLastForthBack = trip && isFinite(parseFloat(trip.lastForthBack)) ? parseFloat(trip.lastForthBack) : 0;
   const normalLastForthBack = Math.max(0, Math.min(40, serverLastForthBack));
-  const lastForthBack = $('overNightStay').checked ? 0 : normalLastForthBack;
+  const lastForthBack = (trip?.tripType && trip.tripType!=='normal') || $('overNightStay').checked ? 0 : normalLastForthBack;
 
   // Today's Trip = Finish odometer - Start odometer.
   let tripKm = 0;
@@ -3593,7 +3643,9 @@ $('startForm').addEventListener('submit', async (e) => {
   const canonicalEngineer = validNames.engineer;
   const canonicalDriver = validNames.driver;
   const _lists=getCachedLists(), _dk=String(canonicalDriver||'').trim().toLowerCase();
-  const vehicleOptional=(_dk==='rent' || _dk==='item transfer' || _dk==='unlocated car');
+  const special=(settings.tripType||'normal')!=='normal';
+  if (['item transfer','unlocated car'].includes(_dk) || (special && (_dk==='rent' || !_lists.driverIds?.[canonicalDriver]))) return toast(settings.language==='ar'?'اختر سائقاً مسجلاً':'Select a registered driver');
+  const vehicleOptional=special || _dk==='rent';
   const canonicalVehicle=vehicleOptional ? '' : findRegisteredName($('vehicle').value,((_lists.driverVehicles||{})[_dk]||[]));
   if(!vehicleOptional && !canonicalVehicle)return toast('❌ Please select a valid Vehicle ID for this Driver');
   // Do not create a local open trip until the submit-time GPS request succeeds.
@@ -3601,7 +3653,7 @@ $('startForm').addEventListener('submit', async (e) => {
   startButton.disabled = true;
   startButton.textContent = 'Getting current location…';
   let submitLocation;
-  try { submitLocation = await getFreshSubmissionLocation(); }
+  try { submitLocation = settings.tripType==='item_transfer' ? {} : await getFreshSubmissionLocation(); }
   catch (error) {
     toast('📍 ' + error.message);
     startButton.disabled = false;
@@ -3610,7 +3662,7 @@ $('startForm').addEventListener('submit', async (e) => {
   }
   const tripId = genId();
   const trip = {
-    tripId, engineer: canonicalEngineer, driver: canonicalDriver, vehicle: canonicalVehicle, projectName: settings.projectName || '',
+    tripId, tripType:settings.tripType||'normal', driverId:_lists.driverIds?.[canonicalDriver], engineer: canonicalEngineer, driver: canonicalDriver, vehicle: canonicalVehicle, projectName: settings.projectName || '',
     date: $('date').value, day: $('day').value,
     area: '', task: $('task').value.trim(),
     startKm: parseFloat(start), startedAt: new Date().toISOString(),
@@ -3708,21 +3760,25 @@ function resetStartForm(){
 $('finishForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!settings.engineer || !engineerSessionToken) return toast('Please log in first (☰ Menu → Settings)');
-  if (!settings.projectName) return toast('Select a Project Name in Settings first');
+  
   const tripId = $('openTripSelect').value;
   const trip = openTripsCache.find(t => t.tripId === tripId);
   if (!trip) return toast('Select which trip you are finishing');
   const finish = $('finishKm').value;
+  if (trip.tripType!=='item_transfer' && !taskLocationsForTrip(trip).length) return toast(settings.language==='ar'?'أرسل موقع المهمة أولاً':'Submit a task location before finishing');
   if (!finish) return toast('Finish KM is required');
   if (!finishPhoto) { $('finishPhotoMissing').style.display='block'; return toast('Finish KM photo is required'); }
   if (!currentDriverAllowsGallery('finish') && !finishPhotoLocation) return toast('📍 Finish photo GPS is required. Retake the photo with Location enabled.');
   if (parseFloat(finish) < parseFloat(trip.startKm)) return toast('Finish KM must be ≥ Start KM (' + trip.startKm + ')');
 
+  const extra = trip.tripType==='unlocated_car' && $('extraVisit').checked;
+  const gov = $('driverGov').value;
+  if ((extra || trip.tripType==='item_transfer') && !getCachedLists().governorates?.includes(gov)) return toast(settings.language==='ar'?'اختر محافظة السائق':'Select the driver governorate');
   const finishButton = $('finishSubmitBtn');
   finishButton.disabled = true;
   finishButton.textContent = 'Getting current location…';
   let submitLocation;
-  try { submitLocation = await getFreshSubmissionLocation(); }
+  try { submitLocation = trip.tripType==='item_transfer' ? {} : await getFreshSubmissionLocation(); }
   catch (error) {
     toast('📍 ' + error.message);
     finishButton.disabled = false;
@@ -3731,6 +3787,8 @@ $('finishForm').addEventListener('submit', async (e) => {
   }
   const payload = {
     action: 'finish', tripId, driver: trip.driver,
+    driverWorkingGovernorate:trip.tripType==='item_transfer'?gov:undefined,
+    driverVisitedAdditionalGovernorate:extra, additionalDriverGovernorate:extra?gov:undefined,
     finishKm: parseFloat(finish),
     // database stores today's actual Trip KM and today's actual fuel amount.
     // The Forth & Back is added only to the driver's payment calculation.

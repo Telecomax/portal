@@ -43,7 +43,7 @@ async function balances(q){
 }
 async function kmConfig(){
  const c=await config(),names=manager()?await engineers():[session().user.name];
- return {ok:true,engineers:names,drivers:c.drivers.map(d=>d.name),projects:c.projects.map(p=>p.code),areas:c.areas,
+ return {ok:true,engineers:names,governorates:c.governorates,driverIds:Object.fromEntries(c.drivers.map(d=>[d.name,d.id])),drivers:c.drivers.map(d=>d.name).filter(name=>!['item transfer','unlocated car'].includes(name.trim().toLowerCase())),projects:c.projects.map(p=>p.code),areas:c.areas,
   vehicles:[...new Set(c.drivers.flatMap(d=>d.vehicles||[]))],driverVehicles:Object.fromEntries(c.drivers.map(d=>[d.name.toLowerCase(),d.vehicles||[]])),
   driverDefaults:Object.fromEntries(c.drivers.map(d=>[d.name,d.default_fb_km])),projectRates:Object.fromEntries(c.projects.map(p=>[p.code,p.km_rate]))};
 }
@@ -190,8 +190,8 @@ export async function dispatch(kind,action,q={}){
  if(action==='start'||action==='finish'){
   const prior=(await jobs()).find(j=>j.fields.tripId===q.tripId&&j.action==='km.'+action);
   if(prior){if(prior.phase==='confirm')await retry(prior);return {ok:true,tripId:q.tripId,photoStatus:prior.phase==='done'?'uploaded':'pending'}}
-  const fields=action==='start'?{tripId:q.tripId,driver:q.driver,projectName:q.projectName,vehicle:q.vehicle||'',task:q.task,startKm:q.startKm,startLatitude:q.startLatitude,startLongitude:q.startLongitude}:
-   {tripId:q.tripId,finishKm:q.finishKm,staticKm:q.staticKm||0,staticHours:q.staticHours||0,overNightStay:!!q.overNightStay,finishLatitude:q.finishLatitude,finishLongitude:q.finishLongitude};
+  const fields=action==='start'?{tripId:q.tripId,tripType:q.tripType,driverId:q.driverId,driver:q.driver,projectName:q.projectName,vehicle:q.vehicle||'',task:q.task,startKm:q.startKm,startLatitude:q.startLatitude,startLongitude:q.startLongitude}:
+   {tripId:q.tripId,driverWorkingGovernorate:q.driverWorkingGovernorate,additionalDriverGovernorate:q.additionalDriverGovernorate,driverVisitedAdditionalGovernorate:q.driverVisitedAdditionalGovernorate,finishKm:q.finishKm,staticKm:q.staticKm||0,staticHours:q.staticHours||0,overNightStay:!!q.overNightStay,finishLatitude:q.finishLatitude,finishLongitude:q.finishLongitude};
   const image=q[action+'Photo'];if(!image)throw Error('Photo required');
   const r=await submitTrip('km.'+action,fields,await(await fetch(image)).blob());invalidate();return r;
  }

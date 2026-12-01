@@ -31,7 +31,7 @@ export function filterTrips(rows,q){
 }
 export function trip(t){
  const rate=Number(t.applied_km_rate||0),spent=Number(t.amount_spent_exact??t.benzine_amount??0),deduction=Number(t.deduction||0);
- const result={...t,tripId:t.source_trip_id,date:t.trip_date,day:t.trip_date?new Date(t.trip_date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'Africa/Cairo'}):'',
+ const result={...t,tripType:t.trip_type||t.tripType||"normal",tripId:t.source_trip_id,date:t.trip_date,day:t.trip_date?new Date(t.trip_date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'Africa/Cairo'}):'',
   engineer:t.engineer_name,driver:t.driver_name,projectName:t.project_code,vehicle:t.vehicle_id,task:t.task,area:t.area,
   startKm:t.start_odometer,finishKm:t.finish_odometer,tripKm:t.trip_km,trip:t.trip_km,totalKm:t.total_km,
   forthBack:t.forth_back,lastForthBack:t.lastForthBack||0,staticHours:t.static_hours,staticKm:t.static_km,overNightStay:t.overnight,
