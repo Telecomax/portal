@@ -1,7 +1,7 @@
 import {payrollNames} from './export-names.js';
 import {rememberAuditResults} from './audit-export.js';
 import {op,write,login,logout,session,today,digest} from './client.js';
-import {config,collect,kmRows,expenseRows,engineers,allUsers,memo,invalidate,filterTrips,trip,expense,page,totals,combos,summary,custodyFilter,split,equal} from './records.js';
+import {config,collect,kmRows,expenseRows,engineers,allUsers,memo,invalidate,filterTrips,trip,auditTrip,expense,page,totals,combos,summary,custodyFilter,split,equal} from './records.js';
 import {jpeg,base64,submitTrip,jobs,retry,drain} from './photos.js';
 import {allowanceView} from './allowance-view.js';
 const manager=()=>session()?.user.roles.some(r=>['pm','finance','admin','super_admin'].includes(r));
@@ -72,7 +72,7 @@ async function readTrips(action,q){
   const unpaid=trips.filter(t=>t.status==='Completed'&&t.driver_name?.trim().toLowerCase()==='rent'&&Number(t.rent_amount??0)<=0).map(trip);
   return {ok:true,trips:unpaid};
  }
- const rows=filterTrips(await kmRows(),q).map(trip);
+ const rows=filterTrips(await kmRows(),q).map(auditTrip);
  let selected=rows.filter(t=>t.status!=='Solfa'&&t.status!=='In Progress');
  if(action==='adminApprovedSummary'||action==='financeSummary')selected=selected.filter(t=>t.pmStatus==='Approved'&&t.financeStatus==='Approved');
  if(action==='financeTrips')selected=selected.filter(t=>t.status==='Completed');

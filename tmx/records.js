@@ -29,6 +29,20 @@ export function filterTrips(rows,q){
  return rows.filter(t=>(!months.length&&!dates.length||months.includes(t.trip_date?.slice(0,7))||dates.includes(t.trip_date))
   &&equal(t.engineer_name,q.filterEngineer)&&equal(t.driver_name,q.filterDriver)&&equal(t.project_code,q.filterProject)&&equal(t.paid_by,q.filterPaidBy));
 }
+export function auditTrip(t){
+ const row=trip(t);
+ let locations=t.task_locations??t.taskLocations;
+ if(typeof locations==='string'){
+  try{locations=JSON.parse(locations)}catch{locations=[]}
+ }
+ const areas=new Map();
+ for(const location of Array.isArray(locations)?locations:[]){
+  const area=[location?.governorate,location?.city].map(value=>typeof value==='string'?value.trim():'').filter(Boolean).join(' / ');
+  if(area&&!areas.has(area.toLowerCase()))areas.set(area.toLowerCase(),area);
+ }
+ row.area=[...areas.values()].join(' · ')||t.submitted_task_location?.trim()||t.area;
+ return row;
+}
 export function trip(t){
  const rate=Number(t.applied_km_rate||0),spent=Number(t.amount_spent_exact??t.benzine_amount??0),deduction=Number(t.deduction||0);
  const result={...t,tripType:t.trip_type||t.tripType||"normal",tripId:t.source_trip_id,date:t.trip_date,day:t.trip_date?new Date(t.trip_date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'Africa/Cairo'}):'',
