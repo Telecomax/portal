@@ -1,3 +1,4 @@
+import {reconcileTrips} from './gps-routes.js';
 import {payrollNames} from './export-names.js';
 import {rememberAuditResults} from './audit-export.js';
 import {op,write,login,logout,session,today,digest} from './client.js';
@@ -180,7 +181,7 @@ export async function dispatch(kind,action,q={}){
   }
   const r=await write('custody.submit',data);invalidate();return r;
  }
- if(action==='openTrips'){const r=await op('km.open',{limit:31});return {...r,trips:r.trips.map(trip)}}
+ if(action==='openTrips'){const r=await op('km.open',{limit:31});reconcileTrips(r.trips);return {...r,trips:r.trips.map(trip)}}
  if(action==='history'){
   const r=await collect('km.history',{months:split(q.filterMonth)},'trips'),rows=r.trips.map(trip);
   const solfa=rows.reduce((s,t)=>s+t.solfa,0),spent=rows.reduce((s,t)=>s+(['rent'].includes(t.driver?.toLowerCase())||t.paidBy?.toLowerCase()==='refaat fathi'?0:t.amountSpent),0);

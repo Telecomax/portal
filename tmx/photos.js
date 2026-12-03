@@ -1,3 +1,4 @@
+import {tripConfirmed} from './gps-routes.js';
 import {op,session,digest} from './client.js';
 let database;
 function db(){return database??=new Promise((resolve,reject)=>{const req=indexedDB.open('tmx-trip-evidence-v1',1);
@@ -18,6 +19,7 @@ function sameOwner(j){if(j.owner!==session()?.user.id)throw Error('Sign in to th
 export async function commit(job){
  sameOwner(job);const r=await op('km.submitPendingPhoto',{action:job.action,fields:job.fields},job.id);
  if(job.action==='km.start' && r.tripStatus==='In Progress' && !r.confirmedOpenTrips?.some(t=>t.source_trip_id===job.fields.tripId))throw Error('Open trip confirmation missing');
+ if(job.action==='km.finish' || r.tripStatus==='In Progress')tripConfirmed(job.owner,job.fields.tripId,job.action);
  job.phase='upload';await save(job);return r
 }
 export async function submitTrip(action,fields,file){
@@ -32,7 +34,7 @@ export async function submitTrip(action,fields,file){
 let running=false;
 export async function drain(){if(running||!session())return;running=true;
  try{for(const j of await jobs()){if(j.phase==='done')continue;sameOwner(j);try{
- if(j.phase==='confirm'){const s=await op('km.pendingPhoto.status',{photoRequestId:j.id});if(!s.found)continue;j.phase='upload';await save(j)}
+ if(j.phase==='confirm'){const s=await op('km.pendingPhoto.status',{photoRequestId:j.id});if(!s.found)continue;if(j.action==='km.finish')tripConfirmed(j.owner,j.fields.tripId,j.action);else {const open=await op('km.open',{limit:31});if(open.trips.some(t=>t.source_trip_id===j.fields.tripId))tripConfirmed(j.owner,j.fields.tripId,j.action);}j.phase='upload';await save(j)}
  sameOwner(j);await op('km.pendingPhoto.upload',{photoRequestId:j.id,base64:await base64(j.blob)});
  j.phase='done';delete j.blob;delete j.fields.photoSha256;await save(j)
  }catch{continue}}}finally{running=false}}

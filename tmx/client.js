@@ -20,6 +20,7 @@ export async function logout() {
   if (renewing) await renewing.catch(()=>{});
   const active=session();
   sessionStorage.removeItem(key);
+  dispatchEvent(new Event('signedout'));
   if(active) await post('auth/unified-logout',{refreshToken:active.refreshToken});
 }
 async function renew(previous) {
