@@ -3,12 +3,19 @@ const key = 'telecomax.web.session.v1';
 export const session = () => JSON.parse(sessionStorage.getItem(key) || 'null');
 let renewing;
 async function post(path, body, token) {
-  const response = await fetch('/api/' + path, {method:'POST', cache:'no-store',
-    headers:{'Content-Type':'application/json', ...(token ? {Authorization:'Bearer '+token} : {})},
-    body:JSON.stringify(body)});
+  let response;
+  try {
+    response = await fetch('/api/' + path, {method:'POST', cache:'no-store',
+      headers:{'Content-Type':'application/json', ...(token ? {Authorization:'Bearer '+token} : {})},
+      body:JSON.stringify(body)});
+  } catch {
+    throw new Error('Check your internet connection, then try again.');
+  }
   const result = await response.json().catch(() => ({}));
   if (!response.ok || !result.ok) {
-    const error = new Error((result.error || 'Service unavailable').replaceAll('_',' '));
+    const reason = String(result.error || '');
+    const error = new Error(/^[a-z][a-z_]{1,80}$/.test(reason)
+      ? reason.replaceAll('_',' ') : 'The service is temporarily unavailable. Please try again.');
     error.status = response.status;
     throw error;
   }

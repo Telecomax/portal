@@ -35,5 +35,67 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/km/allowance-audit.html",
+      "destination": "/allowance-audit.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/custody-engineer-management.html",
+      "destination": "/custody-engineer-management.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/custody-finance-review.html",
+      "destination": "/custody-finance-review.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/custody-finance-transfers.html",
+      "destination": "/custody-finance-transfers.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/custody-management-users.html",
+      "destination": "/custody-management-users.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/custody-pm-review.html",
+      "destination": "/custody-pm-review.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/custody-pm-transfers.html",
+      "destination": "/custody-pm-transfers.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/km-balances.html",
+      "destination": "/km-balances.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/km-finance-audit.html",
+      "destination": "/km-finance-audit.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/km-rent.html",
+      "destination": "/km-rent.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/km-solfa.html",
+      "destination": "/km-solfa.html",
+      "permanent": false
+    },
+    {
+      "source": "/km/photo-audit.html",
+      "destination": "/photo-audit.html",
+      "permanent": false
+    }
   ]
 }

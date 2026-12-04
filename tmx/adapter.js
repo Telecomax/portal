@@ -1,4 +1,4 @@
-import {reconcileTrips} from './gps-routes.js';
+import {reconcileTrips,tripConfirmed} from './gps-routes.js';
 import {payrollNames} from './export-names.js';
 import {rememberAuditResults} from './audit-export.js';
 import {op,write,login,logout,session,today,digest} from './client.js';
@@ -193,7 +193,15 @@ export async function dispatch(kind,action,q={}){
   if(prior){if(prior.phase==='confirm')await retry(prior);return {ok:true,tripId:q.tripId,photoStatus:prior.phase==='done'?'uploaded':'pending'}}
   const fields=action==='start'?{tripId:q.tripId,tripType:q.tripType,driverId:q.driverId,driver:q.driver,projectName:q.projectName,vehicle:q.vehicle||'',task:q.task,startKm:q.startKm,startLatitude:q.startLatitude,startLongitude:q.startLongitude}:
    {tripId:q.tripId,driverWorkingGovernorate:q.driverWorkingGovernorate,additionalDriverGovernorate:q.additionalDriverGovernorate,driverVisitedAdditionalGovernorate:q.driverVisitedAdditionalGovernorate,finishKm:q.finishKm,staticKm:q.staticKm||0,staticHours:q.staticHours||0,overNightStay:!!q.overNightStay,finishLatitude:q.finishLatitude,finishLongitude:q.finishLongitude};
-  const image=q[action+'Photo'];if(!image)throw Error('Photo required');
+  const image=q[action+'Photo'];
+  if(!image && q.tripType==='engineer_only'){
+    const user=session().user.id;
+    const result=await write('km.'+action,fields);
+    tripConfirmed(user,q.tripId,'km.'+action);
+    invalidate();
+    return result;
+  }
+  if(!image)throw Error('Photo required');
   const r=await submitTrip('km.'+action,fields,await(await fetch(image)).blob());invalidate();return r;
  }
  throw Error('Unsupported operation '+action);

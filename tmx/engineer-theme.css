@@ -113,3 +113,5 @@ html:not(.portal-sso-pending) #engineer-app::before {content:none}
 #engineer-app :is(#startPhotoBtn,#finishPhotoBtn) {background:var(--paint-camera) center/100% 100% no-repeat #b45309!important}
 #engineer-app :is(#startSubmitBtn,#finishSubmitBtn,#saveSettings):disabled {background:var(--paint-disabled) repeat #29324d!important}
 }
+
+#engineer-app #startForm [hidden], #engineer-app #finishForm [hidden] { display:none!important }
