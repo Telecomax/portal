@@ -2,6 +2,8 @@ import {openDrivers} from './drivers.js';
 import {progress,result} from './admin-feedback.js';
 import {session,write} from './client.js';
 import {allUsers,invalidate} from './records.js';
+// Base city is picked from the governorate list; an old typed value is matched ignoring case.
+function setCity(id,value){const el=$(id),v=String(value||'').trim();const hit=[...el.options].find(o=>o.value.toLowerCase()===v.toLowerCase());el.value=hit?hit.value:'';}
 const $=id=>document.getElementById(id);
 let users=[],editing=null;
 const roles=['engineer','rigger','pm','finance','admin'];
@@ -15,7 +17,7 @@ function form(user){
  $('loginName').value=user?.login_name||'';
  $('pin').value='';$('pin').required=!user;
  $('status').value=user?.status||'active';
- $('baseCity').value=user?.base_city||'';
+ setCity('baseCity',user?.base_city);
  $('custodyLimit').value=user?.custody_limit??0;
  $('kmAccess').checked=!!user?.km_access;
  $('custodyAccess').checked=!!user?.custody_access;

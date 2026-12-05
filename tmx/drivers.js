@@ -1,5 +1,7 @@
 import {all,write} from './client.js';
 import {progress,result} from './admin-feedback.js';
+// Base city is picked from the governorate list; an old typed value is matched ignoring case.
+function setCity(id,value){const el=$(id),v=String(value||'').trim();const hit=[...el.options].find(o=>o.value.toLowerCase()===v.toLowerCase());el.value=hit?hit.value:'';}
 const $=id=>document.getElementById(id);
 let drivers=[],editing=null,busy=false,editMode=false;
 export async function loadDrivers(){drivers=await all('drivers.list');render()}
@@ -20,7 +22,7 @@ function form(d){
  $('driverDelete').hidden=!d;editing=d||null;$('driverTitle').textContent=d?'Edit Driver':'Add Driver';
  $('driverName').value=d?.name||'';$('driverName').disabled=!!d;
  $('driverVehicles').value=(d?.vehicles?.length?d.vehicles:d?[d.vehicle_id]:[]).join('\n');
- $('driverDefault').value=d?.vehicle_id||'';$('driverCity').value=d?.base_city||'';
+ $('driverDefault').value=d?.vehicle_id||'';setCity('driverCity',d?.base_city);
  $('driverFb').value=d?.default_fb_km??'';$('driverActive').checked=d?.active??true;
  $('oldVehicle').value='';$('newVehicle').value='';$('driverCorrection').hidden=!d;$('driverEditor').hidden=false;
 }
