@@ -1,55 +1,113 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Users Managements — Telecomax</title><script src="/tmx/compat.js"></script><style>
-:root{--bg:#f4f6f8;--panel:#fff;--panel2:#f8fafc;--line:#d9dee7;--text:#243042;--muted:#6f7b8c;--brand:#b52d7b;--soft:#f8eaf2;--good:#2f855a;--warn:#a66b18;--shadow:0 4px 16px rgba(31,45,61,.055)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}.top{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;position:sticky;top:0;z-index:20}.brand{font-size:22px;font-weight:850}.brand:before{content:"";display:inline-block;width:6px;height:24px;background:var(--brand);margin-right:12px;vertical-align:-5px;border-radius:4px}.brand small{font-size:14px;font-weight:500;color:var(--muted);margin-left:10px}.actions{margin-left:auto}.wrap{max-width:1540px;margin:auto;padding:26px}.login{max-width:440px;margin:90px auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}.dash{display:none}.btn{border:1px solid var(--line);background:#fff;color:#344054;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:750}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.logout{background:var(--soft);border-color:#e7bdd4;color:#9c286a}.input,select{width:100%;height:44px;background:#fff;border:1px solid #ccd3dd;border-radius:10px;padding:0 12px;color:var(--text)}label{display:block;color:#697586;font-size:12px;font-weight:800;text-transform:uppercase;margin:12px 0 6px}.muted{color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{padding:11px 16px}.tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}.filters{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr)) auto;gap:12px;align-items:end}.search{position:relative}.opts{display:none;position:absolute;left:0;right:0;top:48px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;z-index:30;box-shadow:0 12px 30px #0002}.opt{padding:10px 12px;cursor:pointer}.opt:hover{background:var(--soft)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.stat .k{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:800}.stat .v{font-size:24px;font-weight:850;margin-top:4px}.accent .v{color:var(--brand)}.audit-list{display:flex;flex-direction:column;gap:18px}.audit{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.summary{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line)}.cell{padding:12px;border-right:1px solid #edf0f3}.cell b{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}.metrics{display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel2)}.metric{text-align:center;padding:12px}.metric b{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}.photos{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px}.photo{text-align:center}.frame{height:390px;background:#eef1f5;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}.frame img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}.empty{text-align:center;color:var(--muted);padding:35px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}.table th{font-size:11px;text-transform:uppercase;color:var(--muted)}.totalcard{padding:18px;border-radius:14px;background:var(--soft);text-align:center;margin:14px 0}.totalcard .v{font-size:28px;font-weight:900;color:var(--brand)}.lightbox{display:none;position:fixed;inset:0;background:#111d;z-index:100;align-items:center;justify-content:center;padding:30px}.lightbox.open{display:flex}.lightbox img{max-width:94vw;max-height:90vh}.toast{display:none;position:fixed;right:20px;bottom:20px;background:#273142;color:#fff;padding:12px 16px;border-radius:10px;z-index:120}@media(max-width:900px){.filters,.grid2,.grid3,.photos{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.summary,.metrics{grid-template-columns:repeat(2,1fr)}.frame{height:320px}}
-
-/* Login buffering overlay */
-.login-buffer-overlay{
-  position:fixed;inset:0;z-index:99999;display:none;
-  align-items:center;justify-content:center;
-  background:rgba(15,23,42,.38);backdrop-filter:blur(2px);
-}
-.login-buffer-overlay.show{display:flex}
-.login-buffer-box{
-  min-width:220px;max-width:86vw;padding:24px 28px;border-radius:18px;
-  background:#fff;box-shadow:0 18px 55px rgba(15,23,42,.22);
-  text-align:center;color:#1f2937;font-weight:800;
-}
-.login-buffer-spinner{
-  width:42px;height:42px;margin:0 auto 14px;border-radius:50%;
-  border:4px solid #e5e7eb;border-top-color:#2563eb;
-  animation:loginSpin .75s linear infinite;
-}
-.login-buffer-text{font-size:15px}
-@keyframes loginSpin{to{transform:rotate(360deg)}}
-
-.audit-actions,.bulkbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px}.audit-actions{border-top:1px solid var(--line)}.bulkbar{position:sticky;bottom:8px;background:#fff;border:1px solid var(--line);border-radius:12px;justify-content:flex-end}.summary-table{width:100%;border-collapse:collapse}.summary-table th,.summary-table td{padding:9px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}.danger{border-color:#e6b4b4;color:#a52a2a}.audit[data-dirty="1"]{outline:2px solid #d29b2d}.deduction-note{font-weight:700;color:#a35a00}
-.photo-title{display:flex!important;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.photo-km{font-weight:900;color:#172b43;background:#fff;border:1px solid #d9e1e8;border-radius:8px;padding:3px 9px}.edited-km{display:block;font-size:11px;color:#147a45;margin-top:3px;font-weight:800}.audit-dialog-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}.audit-dialog-bg.open{display:flex}.audit-dialog{width:min(100%,440px);background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}.audit-dialog h3{margin:0 0 8px}.audit-dialog p{color:#667085;margin:0 0 15px}.audit-dialog .dlg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.audit-dialog input,.audit-dialog textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d6dde5;border-radius:10px;margin:5px 0 10px}.audit-dialog textarea{min-height:80px;resize:vertical}.audit-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:8px}
-
-.sso-status{position:fixed;inset:0;z-index:999999;background:rgba(2,8,23,.92);display:flex;align-items:center;justify-content:center;padding:24px}
-.sso-status-box{max-width:430px;width:100%;padding:24px;border-radius:20px;background:#0b1020;border:1px solid rgba(255,255,255,.15);color:#fff;text-align:center}
-.sso-status-box b{display:block;font-size:20px;margin-bottom:8px}.sso-status-box span{color:#aab4c4}
-</style>
- <style>[hidden]{display:none!important}.user-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:nowrap}.user-tabs .btn{white-space:nowrap}.driver-name{grid-column:1/-1}.driver-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.driver-fields textarea{height:88px!important}.driver-row{display:flex;justify-content:space-between;align-items:center;gap:16px}@media(max-width:550px){.wrap{padding:14px}.user-tabs{gap:4px}.user-tabs .btn{flex:1;padding:10px 3px;font-size:11px}}.user-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.check{display:inline-flex;gap:8px;align-items:center;margin-right:20px;text-transform:none}.table-wrap{overflow:auto}#message{margin:16px 0}fieldset{border:1px solid var(--line);border-radius:10px;margin:16px 0}dialog{border:1px solid var(--line)}@media(max-width:700px){.user-fields{grid-template-columns:1fr}}</style></head><body>
- <header class="top"><div class="brand">TELECOMAX <small>Admin Portal</small></div><div class="actions"><a class="btn" href="index.html">Portal</a></div></header>
- <main class="wrap"><h1>Users Managements</h1><div class="user-tabs" role="tablist"><button id="addTab" class="btn primary" role="tab">Add Users</button><button id="editTab" class="btn" role="tab">Edit Users</button><button id="driverTab" class="btn" role="tab">Add Driver</button><button id="editDriverTab" class="btn" role="tab">Edit Driver</button></div>
+<!doctype html><html lang="en"><head><script src="/tmx/ui/theme-boot.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Users Management — Telecomax</title><script src="/tmx/compat.js"></script>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:14px;line-height:1.45}
+[hidden]{display:none!important}
+.um{max-width:1240px;margin:0 auto;padding:28px 32px 56px}
+.um-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-bottom:20px}
+.um-head>div{flex:1 1 360px}.um-head h1{margin:0;font-size:30px}.um-head p{margin:4px 0 0}
+.btn{height:40px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.btn.sm{height:34px;padding:0 13px;font-size:13px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.seg{display:inline-flex;padding:4px;gap:2px;border:1px solid var(--ui-line);background:var(--ui-panel2);border-radius:12px}
+.seg button{height:36px!important;padding:0 16px!important;border:0!important;background:transparent!important;color:var(--ui-muted)!important;border-radius:9px!important;cursor:pointer;font-size:14px}
+.seg button[aria-selected="true"]{background:var(--ui-panel)!important;color:var(--ui-text)!important;box-shadow:var(--ui-shadow)!important}
+.seg .n{font-size:12px;opacity:.75;margin-left:4px}
+.grow{flex:1 1 260px;min-width:200px}
+.toolbar select{width:auto;min-width:150px;height:40px;padding:0 34px 0 12px}
+.toolbar input{height:40px;padding:0 12px 0 38px;width:100%}
+.search-ico{position:relative}.search-ico>svg{position:absolute;left:12px;top:12px;color:var(--ui-muted);z-index:3;pointer-events:none}
+.list{padding:0!important;overflow-x:auto}
+.list table{width:100%;border-collapse:collapse;min-width:780px}
+.list th{text-align:left;padding:12px 16px!important}
+.list td{padding:12px 16px;vertical-align:middle}
+.list th:first-child,.list td:first-child{padding-left:20px}.list th:last-child,.list td:last-child{padding-right:20px;text-align:right}
+.person{display:flex;align-items:center;gap:12px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--ui-soft);color:var(--ui-brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;flex:none}
+.person b{display:block;font-weight:600}.person small{display:block;font-size:12px}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--ui-panel2);border:1px solid var(--ui-line);color:var(--ui-text);margin:2px 4px 2px 0;white-space:nowrap}
+.pill.ok{background:var(--ui-okS);color:var(--ui-ok);border-color:transparent}.pill.bad{background:var(--ui-badS);color:var(--ui-bad);border-color:transparent}.pill.warn{background:var(--ui-warnS);color:var(--ui-warn);border-color:transparent}
+.pill.brand{background:var(--ui-soft);color:var(--ui-brand);border-color:transparent}
+.veh{unicode-bidi:isolate}
+.empty{padding:40px;text-align:center;color:var(--ui-muted)}
+#message{min-height:0;margin:0 0 14px;padding:0;font-weight:500}
+#message:not(:empty){padding:12px 16px;border-radius:12px;background:var(--ui-panel2);border:1px solid var(--ui-line)}
+/* Popups */
+dialog.um-modal{width:min(700px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0!important;overflow:hidden}
+dialog.um-modal[open]{display:flex;flex-direction:column}
+dialog.um-modal form{display:flex;flex-direction:column;min-height:0;margin:0}
+.m-head{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--ui-line)}
+.m-head h2{margin:0;font-size:18px}.m-head p{margin:2px 0 0;font-size:13px}.m-head>div{flex:1;min-width:0}
+.m-close{width:38px!important;height:38px!important;padding:0!important;font-size:20px!important;line-height:1}
+.m-body{padding:20px 22px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.m-body .full{grid-column:1/-1}
+.m-body label.f{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;letter-spacing:.01em!important}
+.m-body input:not([type=checkbox]),.m-body select,.m-body textarea{width:100%;height:42px;padding:0 12px}
+.m-body textarea{height:96px;padding:10px 12px;resize:vertical}
+.pin-row{display:flex;gap:8px}.pin-row input{flex:1}.pin-row .btn{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--ui-line2);border-radius:99px;cursor:pointer;font-weight:500;user-select:none;letter-spacing:0!important;color:var(--ui-text)!important}
+.chip input{width:16px;height:16px;margin:0}
+.chip:has(input:checked){background:var(--ui-soft);border-color:var(--ui-brand);color:var(--ui-brand)!important}
+.note{grid-column:1/-1;padding:14px 16px;border-radius:12px;background:var(--ui-warnS);border:0!important;margin:0}
+.note b{display:block;color:var(--ui-warn);margin-bottom:3px}.note p{margin:0 0 10px;font-size:13px}
+.note .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-foot{display:flex;align-items:center;gap:10px;padding:14px 22px;border-top:1px solid var(--ui-line);background:var(--ui-panel2)}
+.m-foot .sp{flex:1}
+.m-err{grid-column:1/-1;color:var(--ui-bad);font-weight:500;min-height:0}
+.m-err:empty{display:none}
+@media(max-width:640px){.um{padding:20px 14px 40px}.m-body{grid-template-columns:1fr}.note .two{grid-template-columns:1fr}.toolbar select{flex:1}}
+</style></head><body>
+<div class="tmx-page"><main class="um" id="umMain">
+ <div class="um-head"><div><h1>Users Management</h1><p class="muted">Accounts, roles and access for KM and Custody, plus registered drivers.</p></div>
+  <button id="addBtn" type="button" class="btn primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addLabel">Add user</span></button></div>
+ <div class="toolbar">
+  <div class="seg" role="tablist"><button id="usersTab" role="tab" type="button" aria-selected="true">Users <span class="n" id="userCount"></span></button><button id="driversTab" role="tab" type="button" aria-selected="false">Drivers <span class="n" id="driverCount"></span></button></div>
+  <div class="grow search-ico" id="userTools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="userSearch" type="search" placeholder="Search by name or login" autocomplete="off" aria-label="Search users"></div>
+  <select id="roleFilter" aria-label="Filter by role"><option value="">All roles</option><option value="engineer">Engineer</option><option value="rigger">Rigger</option><option value="pm">PM</option><option value="finance">Finance</option><option value="admin">Admin</option></select>
+  <select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active</option><option value="disabled">Disabled</option><option value="pending">Pending</option></select>
+  <div class="grow search-ico" id="driverTools" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="driverSearch" type="search" placeholder="Search by driver, city or vehicle ID" autocomplete="off" aria-label="Search drivers"></div>
+  <select id="driverStatus" aria-label="Filter drivers by status" hidden><option value="">All drivers</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+ </div>
  <p id="message" role="status" aria-live="polite"></p>
- <section id="list" class="card"><label for="userSearch">Users Name</label><div class="search"><input id="userSearch" class="input" role="combobox" aria-controls="userOptions" aria-expanded="false" placeholder="Search or select user" autocomplete="off"><div id="userOptions" class="opts" role="listbox"></div></div>
- <div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Role</th><th>Accessibility</th><th>Status</th><th>Edit / Reset</th></tr></thead><tbody id="rows"></tbody></table></div></section>
- <section id="editor" class="card" hidden><h2 id="editorTitle">Add User</h2><form id="userForm"><div class="user-fields">
- <div><label for="displayName">Name</label><input id="displayName" class="input" required></div><div><label for="loginName">Login Name</label><input id="loginName" class="input" required autocomplete="off"></div>
- <div><label for="fullName">Full name (payroll exports)</label><input id="fullName" class="input" maxlength="250" required></div>
- <div><label for="pin">New four-digit PIN (leave blank to keep current)</label><input id="pin" class="input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"><button id="generate" type="button" class="btn">Generate PIN</button></div>
- <div><label for="status">Status</label><select id="status"><option value="active">Active</option><option value="disabled">Disabled</option><option value="pending">Pending</option></select></div>
- <div><label for="baseCity">Base City</label><input id="baseCity" class="input" list="governorateList" autocomplete="off" placeholder="Type to search…"></div><div><label for="custodyLimit">Custody Limit (EGP)</label><input id="custodyLimit" class="input" type="number" min="0" step="0.01"></div></div>
- <fieldset><legend>Roles</legend><label class="check"><input type="checkbox" id="role-engineer">Engineer</label><label class="check"><input type="checkbox" id="role-rigger">Rigger</label><label class="check"><input type="checkbox" id="role-pm">PM</label><label class="check"><input type="checkbox" id="role-finance">Finance</label><label class="check"><input type="checkbox" id="role-admin">Admin</label></fieldset>
- <fieldset><legend>Accessibility</legend><label class="check"><input id="kmAccess" type="checkbox">KM</label><label class="check"><input id="custodyAccess" type="checkbox">Custody</label></fieldset>
- <button id="save" type="submit" class="btn primary">Save User</button> <button id="cancel" type="button" class="btn">Cancel</button></form></section>
-<section id="drivers" hidden><div id="driverFilters" class="card"><label for="driverSearch">Driver name</label><div class="search"><input id="driverSearch" class="input" role="combobox" aria-controls="driverOptions" aria-expanded="false" placeholder="Choose / search driver" autocomplete="off"><div id="driverOptions" class="opts" role="listbox"></div></div></div>
-<section id="driverEditor" class="card" hidden><h2 id="driverTitle">Add Driver</h2><form id="driverForm"><div class="driver-fields">
-<div class="driver-name"><label for="driverName">Driver name</label><input id="driverName" class="input" required></div>
-<div><label for="driverCity">Base city</label><input id="driverCity" class="input" list="governorateList" autocomplete="off" placeholder="Type to search…"></div>
-<div><label for="driverFb">Forth &amp; Back KM</label><input id="driverFb" class="input" type="number" min="0" max="10000" step="0.01" placeholder="Blank = 40 KM"></div>
-<div><label for="driverVehicles">Vehicle IDs — one per line</label><textarea id="driverVehicles" class="input" required></textarea></div>
-<div><label for="driverDefault">Default vehicle ID</label><input id="driverDefault" class="input" placeholder="Blank = first vehicle ID"></div>
-</div><label class="check"><input id="driverActive" type="checkbox"> Active</label>
-<fieldset id="driverCorrection"><legend>Correct a mistyped ID, including historical trips</legend><p>To add another vehicle, add a line above and leave these fields empty.</p><div class="user-fields"><input id="oldVehicle" class="input" placeholder="Old vehicle ID"><input id="newVehicle" class="input" placeholder="Correct vehicle ID"></div></fieldset>
-<button id="driverSave" class="btn primary" type="submit">Save Driver</button> <button id="driverCancel" class="btn" type="button">Cancel</button> <button id="driverDelete" class="btn danger" type="button" hidden>Delete Driver</button></form></section><div id="driverRows"></div></section></main><datalist id="governorateList"><option value="Alexandria"><option value="Assiut"><option value="Aswan"><option value="Beheira"><option value="Beni Suef"><option value="Cairo"><option value="Dakahlia"><option value="Damietta"><option value="Fayoum"><option value="Gharbia"><option value="Giza"><option value="Ismailia"><option value="Kafr El Sheikh"><option value="Luxor"><option value="Matrouh"><option value="Minya"><option value="Monufia"><option value="New Valley"><option value="North Sinai"><option value="Port Said"><option value="Qalyubia"><option value="Qena"><option value="Red Sea"><option value="Sharqia"><option value="Sohag"><option value="South Sinai"><option value="Suez"></datalist><script type="module" src="/tmx/users.js"></script></body></html>
+ <section id="list" class="card list"><table><thead><tr><th>User</th><th>Roles</th><th>Access</th><th>Base city</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading users…</td></tr></tbody></table></section>
+ <section id="drivers" class="card list" hidden><table><thead><tr><th>Driver</th><th>Base city</th><th>Vehicle IDs</th><th>Forth &amp; back</th><th>Status</th><th>Actions</th></tr></thead><tbody id="driverRows"></tbody></table></section>
+</main></div>
+
+<dialog id="userDialog" class="um-modal" aria-labelledby="editorTitle">
+ <form id="userForm" method="dialog" novalidate>
+  <div class="m-head"><span class="av" id="userAvatar">+</span><div><h2 id="editorTitle">Add user</h2><p class="muted" id="editorSub">Create a new account</p></div><button type="button" class="btn m-close" id="userClose" aria-label="Close">×</button></div>
+  <div class="m-body">
+   <div><label class="f" for="displayName">Name</label><input id="displayName" required></div>
+   <div><label class="f" for="loginName">Login name</label><input id="loginName" required autocomplete="off"></div>
+   <div class="full"><label class="f" for="fullName">Full name (payroll exports)</label><input id="fullName" maxlength="250" required></div>
+   <div><label class="f" for="pin" id="pinLabel">4-digit PIN</label><div class="pin-row"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"><button id="generate" type="button" class="btn">Generate</button></div></div>
+   <div><label class="f" for="status">Status</label><select id="status"><option value="active">Active</option><option value="disabled">Disabled</option><option value="pending">Pending</option></select></div>
+   <div><label class="f" for="baseCity">Base city</label><input id="baseCity" list="governorateList" autocomplete="off" placeholder="Type to pick a governorate"></div>
+   <div><label class="f" for="custodyLimit">Custody limit (EGP)</label><input id="custodyLimit" type="number" min="0" step="0.01"></div>
+   <div class="full"><label class="f">Roles</label><div class="chips"><label class="chip"><input type="checkbox" id="role-engineer">Engineer</label><label class="chip"><input type="checkbox" id="role-rigger">Rigger</label><label class="chip"><input type="checkbox" id="role-pm">PM</label><label class="chip"><input type="checkbox" id="role-finance">Finance</label><label class="chip"><input type="checkbox" id="role-admin">Admin</label></div></div>
+   <div class="full"><label class="f">Access</label><div class="chips"><label class="chip"><input id="kmAccess" type="checkbox">KM &amp; Benzine</label><label class="chip"><input id="custodyAccess" type="checkbox">Custody</label></div></div>
+   <div class="m-err" id="userError" role="alert"></div>
+  </div>
+  <div class="m-foot"><span class="sp"></span><button id="cancel" type="button" class="btn">Cancel</button><button id="save" type="submit" class="btn primary">Save user</button></div>
+ </form>
+</dialog>
+
+<dialog id="driverDialog" class="um-modal" aria-labelledby="driverTitle">
+ <form id="driverForm" method="dialog" novalidate>
+  <div class="m-head"><div><h2 id="driverTitle">Add driver</h2><p class="muted">Changes apply to future trips. Trip history is kept.</p></div><button type="button" class="btn m-close" id="driverClose" aria-label="Close">×</button></div>
+  <div class="m-body">
+   <div class="full"><label class="f" for="driverName">Driver name</label><input id="driverName" required></div>
+   <div><label class="f" for="driverCity">Base city</label><input id="driverCity" list="governorateList" autocomplete="off" placeholder="Type to pick a governorate"></div>
+   <div><label class="f" for="driverFb">Forth &amp; back KM</label><input id="driverFb" type="number" min="0" max="10000" step="0.01" placeholder="Blank = 40 KM"></div>
+   <div><label class="f" for="driverVehicles">Vehicle IDs — one per line</label><textarea id="driverVehicles" required dir="auto"></textarea></div>
+   <div><label class="f" for="driverDefault">Default vehicle ID</label><input id="driverDefault" dir="auto" placeholder="Blank = first vehicle ID"><div class="chips" style="margin-top:12px"><label class="chip"><input id="driverActive" type="checkbox"> Active</label></div></div>
+   <fieldset id="driverCorrection" class="note"><b>Correct a mistyped vehicle ID</b><p>This also fixes historical trips. To add another vehicle, add a line above and leave these empty.</p><div class="two"><input id="oldVehicle" placeholder="Old vehicle ID" aria-label="Old vehicle ID" dir="auto"><input id="newVehicle" placeholder="Correct vehicle ID" aria-label="Correct vehicle ID" dir="auto"></div></fieldset>
+   <div class="m-err" id="driverError" role="alert"></div>
+  </div>
+  <div class="m-foot"><button id="driverDelete" class="btn danger" type="button" hidden>Delete driver</button><span class="sp"></span><button id="driverCancel" class="btn" type="button">Cancel</button><button id="driverSave" class="btn primary" type="submit">Save driver</button></div>
+ </form>
+</dialog>
+<datalist id="governorateList"><option value="Alexandria"><option value="Assiut"><option value="Aswan"><option value="Beheira"><option value="Beni Suef"><option value="Cairo"><option value="Dakahlia"><option value="Damietta"><option value="Fayoum"><option value="Gharbia"><option value="Giza"><option value="Ismailia"><option value="Kafr El Sheikh"><option value="Luxor"><option value="Matrouh"><option value="Minya"><option value="Monufia"><option value="New Valley"><option value="North Sinai"><option value="Port Said"><option value="Qalyubia"><option value="Qena"><option value="Red Sea"><option value="Sharqia"><option value="Sohag"><option value="South Sinai"><option value="Suez"></datalist>
+<script type="module" src="/tmx/users.js"></script>
+<link rel="stylesheet" href="/tmx/ui/tmx-ui.css"><script src="/tmx/ui/shell.js"></script></body></html>
