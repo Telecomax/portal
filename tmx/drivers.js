@@ -1,5 +1,10 @@
 import {all,write} from './client.js';
 import {progress,result} from './admin-feedback.js';
+// Base city is picked from the governorate list; an old typed value is matched ignoring case.
+const GOVERNORATES=[...document.querySelectorAll('#governorateList option')].map(o=>o.value);
+// Matches typed text to an official governorate name ignoring case; '' if it is not on the list.
+const cityName=value=>GOVERNORATES.find(g=>g.toLowerCase()===String(value||'').trim().toLowerCase())||'';
+function setCity(id,value){$(id).value=cityName(value)||String(value||'').trim();}
 const $=id=>document.getElementById(id);
 let drivers=[],editing=null,busy=false,editMode=false;
 export async function loadDrivers(){drivers=await all('drivers.list');render()}
@@ -20,7 +25,7 @@ function form(d){
  $('driverDelete').hidden=!d;editing=d||null;$('driverTitle').textContent=d?'Edit Driver':'Add Driver';
  $('driverName').value=d?.name||'';$('driverName').disabled=!!d;
  $('driverVehicles').value=(d?.vehicles?.length?d.vehicles:d?[d.vehicle_id]:[]).join('\n');
- $('driverDefault').value=d?.vehicle_id||'';$('driverCity').value=d?.base_city||'';
+ $('driverDefault').value=d?.vehicle_id||'';setCity('driverCity',d?.base_city);
  $('driverFb').value=d?.default_fb_km??'';$('driverActive').checked=d?.active??true;
  $('oldVehicle').value='';$('newVehicle').value='';$('driverCorrection').hidden=!d;$('driverEditor').hidden=false;
 }
@@ -40,9 +45,10 @@ $('driverForm').onsubmit=async event=>{
  event.preventDefault();if(busy)return;
  let vehicles=$('driverVehicles').value.split('\n').map(x=>x.trim()).filter(Boolean),vehicleId=$('driverDefault').value.trim();
  const oldVehicleId=$('oldVehicle').value.trim(),newVehicleId=$('newVehicle').value.trim();
+ if($('driverCity').value.trim()&&!cityName($('driverCity').value))return result('Choose the base city from the list.',false);
  if(Boolean(oldVehicleId)!==Boolean(newVehicleId))return result('Enter both the old and correct vehicle IDs.',false);
  if(oldVehicleId&&newVehicleId){vehicles=vehicles.map(x=>x===oldVehicleId?newVehicleId:x);if(vehicleId===oldVehicleId)vehicleId=newVehicleId;}
- const data={name:$('driverName').value.trim(),vehicles,vehicleId:vehicleId||vehicles[0],baseCity:$('driverCity').value.trim(),defaultFbKm:$('driverFb').value.trim()===''?null:Number($('driverFb').value),active:$('driverActive').checked,oldVehicleId,newVehicleId};
+ const data={name:$('driverName').value.trim(),vehicles,vehicleId:vehicleId||vehicles[0],baseCity:cityName($('driverCity').value),defaultFbKm:$('driverFb').value.trim()===''?null:Number($('driverFb').value),active:$('driverActive').checked,oldVehicleId,newVehicleId};
  if(editing){data.id=editing.id;data.expected=editing;}
  busy=true;$('driverSave').disabled=true;progress('Saving driver…');
  try{const out=await write('drivers.save',data);if(editMode){await loadDrivers();$('driverEditor').hidden=true}else form(null);const text='Driver saved. '+out.correctedTrips+' historical trips corrected.';$('message').textContent=text;result(text)}
