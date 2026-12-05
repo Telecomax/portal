@@ -3,7 +3,10 @@ import {progress,result} from './admin-feedback.js';
 import {session,write} from './client.js';
 import {allUsers,invalidate} from './records.js';
 // Base city is picked from the governorate list; an old typed value is matched ignoring case.
-function setCity(id,value){const el=$(id),v=String(value||'').trim();const hit=[...el.options].find(o=>o.value.toLowerCase()===v.toLowerCase());el.value=hit?hit.value:'';}
+const GOVERNORATES=[...document.querySelectorAll('#governorateList option')].map(o=>o.value);
+// Matches typed text to an official governorate name ignoring case; '' if it is not on the list.
+const cityName=value=>GOVERNORATES.find(g=>g.toLowerCase()===String(value||'').trim().toLowerCase())||'';
+function setCity(id,value){$(id).value=cityName(value)||String(value||'').trim();}
 const $=id=>document.getElementById(id);
 let users=[],editing=null;
 const roles=['engineer','rigger','pm','finance','admin'];
@@ -62,8 +65,9 @@ $('userForm').onsubmit=async event=>{
  event.preventDefault();
  const selected=roles.filter(r=>$('role-'+r).checked);
  if(!selected.length)return message('Select at least one role.');
+ if($('baseCity').value.trim()&&!cityName($('baseCity').value))return message('Choose the base city from the list.');
  const data={fullName:$('fullName').value.trim(),displayName:$('displayName').value.trim(),loginName:$('loginName').value.trim(),status:$('status').value,
-  roles:[...selected,...(editing?.roles.filter(r=>!roles.includes(r))||[])],baseCity:$('baseCity').value.trim(),custodyLimit:Number($('custodyLimit').value),kmAccess:$('kmAccess').checked,custodyAccess:$('custodyAccess').checked};
+  roles:[...selected,...(editing?.roles.filter(r=>!roles.includes(r))||[])],baseCity:cityName($('baseCity').value),custodyLimit:Number($('custodyLimit').value),kmAccess:$('kmAccess').checked,custodyAccess:$('custodyAccess').checked};
  if(editing){data.id=editing.id;data.version=editing.credential_version}
  if($('pin').value)data.pin=$('pin').value;
  $('save').disabled=true;message('Saving user…');progress('Saving user…');
