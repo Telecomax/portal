@@ -3579,7 +3579,7 @@ $('startForm').addEventListener('submit', async (e) => {
     }
     upsertLogEntry(tripId, { engineer, display, status: 'awaiting' });
     toast('✅ Trip started — submit Finish later today');
-    showResultDialog('success', `${trip.task} - ${trip.startKm} KM`);
+    showResultDialog('success', `${trip.task} - ${trip.startKm} KM`, 'Data saved and trip started');
   } catch (err) {
     // A fetch/read error does not necessarily mean the write failed. Telecomax API can
     // successfully append the row and the phone can still fail to receive/parse the reply.
@@ -3587,7 +3587,7 @@ $('startForm').addEventListener('submit', async (e) => {
     if(committed){ const confirmed=await trySend({action:'openTrips'});setOpenTrips(confirmed.trips||[]);
       upsertLogEntry(tripId,{engineer,display,status:'awaiting'});
       toast('✅ Trip started and confirmed in the database');
-      showResultDialog('success',`${trip.task} - ${trip.startKm} KM`);
+      showResultDialog('success',`${trip.task} - ${trip.startKm} KM`, 'Data saved and trip started');
     } else {
     const classified = classifySendError(err);
     if (classified.kind === 'invalid-pin' || classified.kind === 'invalid-engineer-name' || classified.kind === 'invalid-driver-name') {
@@ -3694,7 +3694,7 @@ $('finishForm').addEventListener('submit', async (e) => {
     setOpenTrips(getOpenTrips().filter(t => t.tripId !== tripId)); updateLockState();
     upsertLogEntry(tripId, { engineer: engineerForLog, display, status: 'synced' });
     toast('✅ Synced to the database');
-    showResultDialog('success', `Today Total KM : ${$('totalOut').textContent} & Amount to Pay now : ${$('amountOut').textContent} EGP`);
+    showResultDialog('success', `Today Total KM : ${$('totalOut').textContent} & Amount to Pay now : ${$('amountOut').textContent} EGP`, 'Data saved and trip finished');
   } catch (err) {
     const classified = classifySendError(err);
     if (classified.kind === 'invalid-pin') {
@@ -3813,13 +3813,13 @@ function renderHistory(data){
   }).join('');
 }
 
-function showResultDialog(state, message){
+function showResultDialog(state, message, successTitle){
   message=safeNotice(message);
   const icons = { loading: '⏳', success: '✅', offline: '📴', failure: '❌' };
   const titles = { loading: 'Uploading…', success: 'Upload Succeeded', offline: 'No Internet Connection', failure: 'Upload Failed' };
   $('resultIcon').textContent = icons[state] || '';
   $('resultIcon').classList.toggle('spin', state === 'loading');
-  $('resultTitle').textContent = titles[state] || '';
+  $('resultTitle').textContent = (state === 'success' && successTitle) || titles[state] || '';
   $('resultTitle').className = (state === 'success' || state === 'failure' || state === 'offline') ? state : '';
   $('resultMessage').textContent = message || '';
   $('resultOkBtn').style.display = state === 'loading' ? 'none' : 'block';
