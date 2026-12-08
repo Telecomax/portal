@@ -68,6 +68,9 @@
   'users-management.html':['Admin','Users Management'],'app-rates.html':['Admin','App Rates'],'index.html':['','Overview']};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const svg=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+ function lang(){try{return localStorage.getItem('tmx.lang')==='ar'?'ar':'en'}catch(e){return 'en'}}
+ // Arabic / English switcher (translates the page in place).
+ if(!document.querySelector('script[src="/tmx/ui/i18n.js"]')){const s=document.createElement('script');s.src='/tmx/ui/i18n.js';document.head.append(s)}
  function withSSO(href,u){
   if(/^https?:/i.test(href))return href;
   const t=u&&(u.portalToken||u.custodyToken);return t?href+'#sso='+encodeURIComponent(t):href;
@@ -115,6 +118,7 @@
    <a class="tmx-brand" href="${esc(withSSO('index.html',user()))}" aria-label="Telecomax Operations home"><span class="tmx-brand-bar"></span><span>TELECOMAX</span></a>
    <nav class="tmx-crumbs" aria-label="Breadcrumb">${group?`<span>${esc(group)}</span><span class="tmx-sep">/</span>`:''}<b>${esc(title)}</b></nav>
    <span class="tmx-spacer"></span>
+   <button type="button" class="tmx-btn tmx-lang-btn" aria-label="Language"><span data-tmx-lang-label>${lang()==="ar"?"English":"العربية"}</span></button>
    <button type="button" class="tmx-btn tmx-theme-btn" aria-label="Switch light or dark theme">${svg('<path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>',17)}<span data-tmx-theme-label>${theme==='dark'?'Light mode':'Dark mode'}</span></button>
    ${isHome?'':`<a class="tmx-btn tmx-home-btn" href="${esc(withSSO('index.html',user()))}">${svg(I.home,17)}<span>Home</span></a>`}
    <span class="tmx-userchip" hidden></span>
@@ -126,6 +130,7 @@
   document.body.prepend(scrim);document.body.prepend(drawer);document.body.prepend(bar);
   bar.querySelector('.tmx-menu').onclick=openNav;scrim.onclick=closeNav;drawer.querySelector('.tmx-drawer-close').onclick=closeNav;
   bar.querySelector('.tmx-theme-btn').onclick=()=>TMXUI.toggleTheme();
+  bar.querySelector('.tmx-lang-btn').onclick=()=>window.TMXLang?.toggle();
   // Labelled "Log out" so compat.js signs out of every module, exactly as before.
   bar.querySelector('.tmx-logout').addEventListener('click',()=>{if(window.TMX&&!isHome)TMX.logout();else document.getElementById('logout')?.click()});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('tmx-nav-open'))closeNav()});

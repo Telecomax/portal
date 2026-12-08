@@ -236,3 +236,21 @@ html#tmx#tmx#tmx.tmx-ui body :is(.tmx-mm-input,.tmx-pick){background:var(--ui-fi
 html#tmx#tmx#tmx.tmx-ui body :is(.tmx-mm-input,.tmx-pick-search)::placeholder,html#tmx#tmx#tmx.tmx-ui body .tmx-pick:not(.has-value){color:var(--ui-muted)!important}
 html#tmx#tmx#tmx.tmx-ui[data-theme=dark] body .tmx-mm-pop input[type=date]{color-scheme:dark}
 html#tmx#tmx#tmx.tmx-ui[data-theme=light] body .tmx-mm-pop input[type=date]{color-scheme:light}
+
+/* ---------- Arabic (right-to-left) ---------- */
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",var(--ui-font)!important}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body :is(button,input,select,textarea,h1,h2,h3,h4,b,strong,label,small,span,div,td,th,a,p){font-family:inherit}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body .tmx-drawer{left:auto!important;right:0!important;border-right:0!important;border-left:1px solid var(--ui-line)!important;transform:translateX(104%)!important}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar.tmx-nav-open body .tmx-drawer{transform:none!important}
+@media (min-width:1100px){
+ html#tmx#tmx#tmx.tmx-nav-pinned.tmx-ui.tmx-ar body .tmx-drawer{transform:none!important}
+ html#tmx#tmx#tmx.tmx-nav-pinned.tmx-ui.tmx-ar body .tmx-appbar,html#tmx#tmx#tmx.tmx-nav-pinned.tmx-ui.tmx-ar body > .tmx-page{margin-left:0!important;margin-right:264px!important}
+ html#tmx#tmx#tmx.tmx-nav-pinned.tmx-ui.tmx-ar body .audit-back-top{left:20px!important}
+}
+html#tmx#tmx#tmx.tmx-signed-out.tmx-ui.tmx-ar body .tmx-appbar,html#tmx#tmx#tmx.tmx-signed-out.tmx-ui.tmx-ar body > .tmx-page{margin-right:0!important}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body :is(td,th){text-align:right}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body :is(input[type=number],input[type=date],input[type=tel]){direction:ltr;text-align:right}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body .tmx-pick-pop{left:auto!important;right:0!important}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body .tmx-lang-btn span,html#tmx#tmx#tmx.tmx-ui body .tmx-lang-btn span{font-family:"Segoe UI",Tahoma,sans-serif}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body .audit-filter-clear{left:4px!important;right:auto!important}
+html#tmx#tmx#tmx.tmx-ui.tmx-ar body .audit-filter-row select + .audit-filter-clear{left:22px!important}

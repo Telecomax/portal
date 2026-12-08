@@ -497,7 +497,7 @@ $('auditList').addEventListener('click',async e=>{
    let v=await auditDialog('Edit KM','Correct the Start KM and/or Finish KM.','<div class="dlg-grid"><div><label>Start KM</label><input data-dlg="start" type="number" value="'+b.dataset.start+'"></div><div><label>Finish KM</label><input data-dlg="finish" type="number" value="'+b.dataset.finish+'"></div></div>');if(!v)return;
    let oldStart=Number(b.dataset.start),oldFinish=Number(b.dataset.finish),st=Number(v.start),fn=Number(v.finish);if(!isFinite(st)||!isFinite(fn)||fn<st)return toast('Invalid KM values');
    stageTrip(id,{status:'Pending',startKm:st,finishKm:fn});b.dataset.start=st;b.dataset.finish=fn;
-   let ms=[...c.querySelectorAll('.metric')];let set=(name,val,old)=>{let m=ms.find(x=>x.querySelector('b')?.textContent===name);if(m){let existing=m.querySelector('.edited-km');if(existing)existing.remove();let e=document.createElement('span');e.className='edited-km';e.textContent='Edited: '+val;m.appendChild(e)}};
+   let ms=[...c.querySelectorAll('.metric')];let set=(name,val,old)=>{let m=ms.find(x=>(x.querySelector('b')?.dataset.i18nSrc||x.querySelector('b')?.textContent)===name);if(m){let existing=m.querySelector('.edited-km');if(existing)existing.remove();let e=document.createElement('span');e.className='edited-km';e.textContent='Edited: '+val;m.appendChild(e)}};
    set('Start KM',st,oldStart);set('Finish KM',fn,oldFinish);set('Trip KM',fn-st);
    let sk=c.querySelector('[data-photo-km="start"]'),fk=c.querySelector('[data-photo-km="finish"]');if(sk)sk.textContent=st;if(fk)fk.textContent=fn;
    toast('KM edit staged — click Save Changes');
