@@ -88,6 +88,7 @@ async function readTrips(action,q){
 async function custodyQueue(action,q){
  const side=action.includes('Finance')?'finance':'pm',f=q.filters||{},all=await expenseRows(),eligible=side==='finance'?all.filter(e=>e.pmStatus==='Approved'):all;
  const rows=custodyFilter(eligible,f,side),s=summary(custodyFilter(eligible,f,side,false),side);
+ const dir=f.sortOrder==='oldest'?1:-1;rows.sort((x,y)=>dir*(String(x.date||'').localeCompare(String(y.date||''))||String(x.submitted||'').localeCompare(String(y.submitted||''))));
  return {...page(rows.map(expense),f.offset===undefined?{...f,loadAll:true}:f,'rows'),summary:s};
 }
 async function transferRows(q){

@@ -76,5 +76,6 @@ export function totals(rows){return {trips:rows.length,tripKm:rows.reduce((s,t)=
 export function combos(rows){return rows.map(t=>({engineer:t.engineer_name,driver:t.driver_name,project:t.project_code,paidBy:t.paid_by,month:t.trip_date?.slice(0,7),date:t.trip_date}))}
 export function summary(rows,side){const s={pending:0,approved:0,rejected:0,clarification:0};for(const e of rows){const key=({'Pending':'pending','Approved':'approved','Rejected':'rejected','Needs Clarification':'clarification'})[e[side+'Status']];if(key)s[key]++}return s}
 export function custodyFilter(rows,f,side,includeStatus=true){
- return rows.filter(e=>equal(e.engineer,f.engineer)&&equal(e.project,f.project)&&(!f.from||e.date>=f.from)&&(!f.to||e.date<=f.to)&&(!includeStatus||equal(e[side+'Status'],f.status)));
+ const status=String(f.status||'').split('|').some(x=>x.trim().toLowerCase()==='all')?'':f.status;
+ return rows.filter(e=>anyOf(e.engineer,f.engineer)&&anyOf(e.project,f.project)&&(!f.from||e.date>=f.from)&&(!f.to||e.date<=f.to)&&(!includeStatus||anyOf(e[side+'Status'],status)));
 }
