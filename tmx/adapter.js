@@ -56,10 +56,18 @@ async function auditBatch(action,q){
  const batchId=sessionStorage.getItem(batchKey)||crypto.randomUUID();sessionStorage.setItem(batchKey,batchId);
  let index=0,updated=0;
  async function send(action,data){const r=await op(action,data,batchId+'-'+index++);invalidate();return r}
+ const rows=body.updates.some(u=>u.tripType)?await kmRows():[];
  for(const update of body.updates){
-  if(update.startKm!==undefined||update.finishKm!==undefined){
-   await send('km.edit',{tripId:update.tripId,...(update.startKm!==undefined?{startKm:update.startKm}:{}),...(update.finishKm!==undefined?{finishKm:update.finishKm}:{})});
-  }
+  // Same order as the Android Admin "Edit trip": readings/F&B/hours/driver/project via km.edit,
+  // trip type via km.type (an Engineer Only trip gets its driver, vehicle and readings with the type).
+  const pick=(keys,from=update)=>Object.fromEntries(keys.filter(k=>from[k]!==undefined).map(k=>[k,from[k]]));
+  const saveKm=async()=>{if(update.startKm!==undefined||update.finishKm!==undefined)await send('km.edit',{tripId:update.tripId,...pick(['startKm','finishKm','forthBack','staticHours','driver','project'])})};
+  const type=update.tripType,oldType=rows.find(t=>String(t.source_trip_id)===String(update.tripId))?.trip_type||'normal',fromEngineerOnly=oldType==='engineer_only';
+  const saveType=()=>send('km.type',{tripId:update.tripId,tripType:type,...pick(['driverWorkingGovernorate']),...(fromEngineerOnly?pick(['driver','vehicle','startKm','finishKm']):{})});
+  if(!type)await saveKm();
+  else if(type==='engineer_only'||fromEngineerOnly)await saveType();
+  else if(type==='normal'&&['unlocated_car','item_transfer'].includes(oldType)&&Number(update.forthBack||0)!==0){await saveType();await saveKm()}
+  else{await saveKm();await saveType()}
   if(update.status!==undefined||update.deduction!==undefined||update.reason!==undefined){
    await send('km.review',{tripId:update.tripId,side,status:update.status||'Pending',...(update.deduction!==undefined?{deduction:update.deduction}:{}),...(update.reason!==undefined?{reason:update.reason}:{})});
   }updated++;
@@ -133,6 +141,13 @@ export async function dispatch(kind,action,q={}){
  if(action==='adminSummary')return balances(q);
  if(['adminTrips','financeTrips','adminApprovedSummary','financeSummary','adminRentTrips'].includes(action))return readTrips(action,q);
  if(action==='adminSaveAuditBatch'||action==='financeSaveAuditBatch')return auditBatch(action,q);
+ if(action==='adminDeleteTrips'){
+  if(!administrator())throw Error('Only Admin can delete trips');
+  const ids=(q.tripIds||[]).map(String).filter(Boolean);if(!ids.length)throw Error('Choose trips to delete');
+  const key='tmx.delete.'+await digest(new TextEncoder().encode(JSON.stringify([session().user.id,ids])));
+  const requestId=sessionStorage.getItem(key)||crypto.randomUUID();sessionStorage.setItem(key,requestId);
+  const r=await op('km.delete',{tripIds:ids},requestId);sessionStorage.removeItem(key);invalidate();return {ok:true,deleted:r.deleted??ids.length};
+ }
  if(action==='adminSolfa'||action==='adminRent'){
   if(action==='adminRent'&&!(await readTrips('adminRentTrips',{})).trips.some(t=>t.tripId===q.tripId))throw Error('This trip is no longer awaiting rent payment. Refresh the list.');
   const r=await write(action==='adminSolfa'?'km.solfa':'km.rent',action==='adminSolfa'?{engineer:q.engineer,date:q.date,amount:q.amount}:{tripId:q.tripId,rent:q.rent,rentDeduction:q.rentDeduction,rentDeductionDriver:q.rentDeductionDriver});

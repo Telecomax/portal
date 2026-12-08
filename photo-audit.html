@@ -673,7 +673,7 @@ function markLocalStatus(id,status){let c=auditCard(id);if(!c)return;let b=[...c
 async function saveStagedAudit(showToast=true){
  const updates=Object.values(stagedAudit);if(!updates.length){if(showToast)toast('No changes to save');return true}
  showBuffer('Saving changes...');
- try{let r=await post('adminSaveAuditBatch',{updates});if(!r.ok)throw new Error(r.error||'Save failed');Object.keys(stagedAudit).forEach(k=>delete stagedAudit[k]);document.querySelectorAll('[data-dirty="1"]').forEach(c=>delete c.dataset.dirty);updatePendingLabel();if(showToast)toast('Changes saved');return true}catch(e){toast('Could not save changes');return false}finally{hideBuffer()}
+ try{let r=await post('adminSaveAuditBatch',{updates});if(!r.ok)throw new Error(r.error||'Save failed');Object.keys(stagedAudit).forEach(k=>delete stagedAudit[k]);document.querySelectorAll('[data-dirty="1"]').forEach(c=>delete c.dataset.dirty);updatePendingLabel();if(showToast)toast('Changes saved');return true}catch(e){toast('Could not save changes: '+(e.message||'server error'));return false}finally{hideBuffer()}
 }
 $('selectAllAudit').onclick=()=>document.querySelectorAll('.audit-check:not(:disabled)').forEach(x=>x.checked=true);
 $('saveAudit').onclick=()=>saveStagedAudit(true);
@@ -1185,5 +1185,6 @@ window.addEventListener('pageshow',applyAuditPhotoVisibility);
 <link rel="stylesheet" href="/tmx/audit-controls.css"><script src="/tmx/audit-controls.js"></script>
 <link rel="stylesheet" href="/tmx/audit-filter-clear.css"><script defer src="/tmx/audit-filter-clear.js"></script>
 <link rel="stylesheet" href="/tmx/audit-filters.css"><script defer src="/tmx/ui/pickers.js"></script><script defer src="/tmx/audit-filters.js"></script>
+<link rel="stylesheet" href="/tmx/trip-edit.css"><script defer src="/tmx/trip-edit.js"></script>
 
 <link rel="stylesheet" href="/tmx/audit-polish.css">
