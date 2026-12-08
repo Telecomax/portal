@@ -15,3 +15,6 @@ html[data-audit-theme="light"] .tmx-pick-search,html[data-audit-theme="light"] .
 .tmx-pick-pop .tmx-mm-list,.tmx-pick-pop .tmx-mm-item{text-align:start!important;justify-content:flex-start!important}
 .tmx-period-pop .tmx-period-field{align-items:stretch!important;text-align:start!important;text-transform:none!important}
 .tmx-period-pop .tmx-period-field input{width:100%;box-sizing:border-box;font-size:14px}
+/* Back-to-top: bottom-left so it never covers Approve / Save on the right. */
+html body .audit-back-top{right:auto!important;left:20px!important;bottom:88px}
+html.tmx-nav-pinned body .audit-back-top{left:284px!important}
