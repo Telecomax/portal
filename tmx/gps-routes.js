@@ -79,7 +79,7 @@ async function start(user,tripId) {
   try {
     await op('gps.start',{tripId,platform:'web'});
     if(ticket!==generation || owner()!==user || localStorage.getItem(marker(user))!==tripId)return;
-    status('Recording trip GPS · جارٍ تسجيل مسار الرحلة');
+    status('Recording trip GPS');
     watch=navigator.geolocation.watchPosition(position=>{
       if(generation!==ticket)return;
       if(owner()!==user || localStorage.getItem(marker(user))!==tripId){stopWatching();return;}

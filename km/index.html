@@ -1879,7 +1879,7 @@ const todayISO = () => {
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 };
-const dayName = (iso) => new Date(iso+'T00:00:00').toLocaleDateString('en-US',{weekday:'long'});
+const dayName = (iso, locale='en-US') => new Date(iso+'T00:00:00').toLocaleDateString(locale,{weekday:'long'});
 const genId = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now()+'-'+Math.random().toString(16).slice(2));
 const DEFAULT_SCRIPT_URL = '/_legacy/km';
 const DEFAULT_SHARED_TOKEN = 'CHANGE-ME-TO-A-SECRET';
@@ -1959,31 +1959,37 @@ const I18N = {
     'Refresh':'تحديث','Back':'رجوع','Next':'التالي','Required':'مطلوب'
   }
 };
+window.TMX_EXTRA_AR = I18N.ar; // shared with /tmx/ui/i18n.js
 function localizeApp(){
   if (typeof i18nObserver !== 'undefined') i18nObserver.disconnect();
   const lang = settings.language || 'en';
+  // Own list first, then the portal's shared Arabic list (so both always agree and never undo each other).
+  const arOf = en => I18N.ar[en] || (window.TMXLang && TMXLang.get()==='ar' ? TMXLang.tr(en) : en);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.body.classList.toggle('rtl', lang === 'ar');
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     if(!el.dataset.enText) el.dataset.enText = el.textContent;
     const en = el.dataset.enText;
-    el.textContent = lang === 'ar' ? (I18N.ar[en] || en) : en;
+    el.textContent = lang === 'ar' ? arOf(en) : en;
   });
   document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
     if(!el.dataset.enPlaceholder) el.dataset.enPlaceholder = el.getAttribute('placeholder');
     const en=el.dataset.enPlaceholder;
-    if(lang==='ar' && I18N.ar[en]) el.setAttribute('placeholder',I18N.ar[en]); else el.setAttribute('placeholder',en);
+    el.setAttribute('placeholder', lang==='ar' ? arOf(en) : en);
   });
   document.querySelectorAll('option').forEach(el=>{
     if(!el.dataset.enText) el.dataset.enText=el.textContent;
     const en=el.dataset.enText;
-    el.textContent = lang==='ar' ? (I18N.ar[en] || en) : en;
+    // Keep the saved value in English when only the shown text changes.
+    if(!el.hasAttribute('value')) el.setAttribute('value', en);
+    el.textContent = lang==='ar' ? arOf(en) : en;
   });
   $('languageSelect').value = lang;
+  if ($('day') && $('date') && $('date').value) $('day').value = dayName($('date').value, lang==='ar'?'ar-EG':'en-US');
   if (typeof i18nObserver !== 'undefined') i18nObserver.observe(document.body, {subtree:true, childList:true});
 }
-function setLanguage(lang){ settings.language = lang === 'ar' ? 'ar' : 'en'; saveSettingsToStorage(settings); localizeApp(); }
+function setLanguage(lang){ settings.language = lang === 'ar' ? 'ar' : 'en'; saveSettingsToStorage(settings); try{localStorage.setItem('tmx.lang',settings.language)}catch(e){} if(window.TMXLang&&TMXLang.get()!==settings.language)TMXLang.set(settings.language); localizeApp(); }
 const i18nObserver = new MutationObserver(() => { if ((settings.language || 'en') === 'ar') localizeApp(); });
 i18nObserver.observe(document.body, {subtree:true, childList:true});
 
@@ -1995,6 +2001,8 @@ function loadSettings(){ try { return JSON.parse(localStorage.getItem('tmx_dev_b
 function saveSettingsToStorage(s){ localStorage.setItem('tmx_dev_benzine_settings', JSON.stringify(s)); }
 let settings = loadSettings();
 settings.language = settings.language || 'en';
+// The portal and this app share one language choice (set from either place).
+try{const portalLang=localStorage.getItem('tmx.lang');if(portalLang==='ar'||portalLang==='en')settings.language=portalLang}catch(e){}
 let financeAuthed = false;
 let financeManagementToken = sessionStorage.getItem('tmx_km_app_finance_token') || '';
 let financeManagementName = sessionStorage.getItem('tmx_km_app_finance_name') || '';
@@ -2212,7 +2220,7 @@ function setTodayDateField(){
   const today = todayISO();
   $('date').value = today;
   $('date').setAttribute('aria-label', `Today's date: ${today}`);
-  $('day').value = dayName(today);
+  $('day').value = dayName(today, settings.language==='ar'?'ar-EG':'en-US');
 }
 setTodayDateField();
 
@@ -3535,7 +3543,7 @@ $('startForm').addEventListener('submit', async (e) => {
   const tripId = genId();
   const trip = {
     tripId, tripType:settings.tripType||'normal', driverId:_lists.driverIds?.[canonicalDriver], engineer: canonicalEngineer, driver: canonicalDriver, vehicle: canonicalVehicle, projectName: settings.projectName || '',
-    date: $('date').value, day: $('day').value,
+    date: $('date').value, day: dayName($('date').value),
     area: '', task: $('task').value.trim(),
     startKm: parseFloat(start), startedAt: new Date().toISOString(),
     rate: 2.225,
@@ -3925,5 +3933,6 @@ function portalSSOStatus_(title,detail){ document.documentElement.classList.remo
 })();
 </script>
 
+<script src="/tmx/ui/i18n.js"></script>
 <script src="/tmx/tail.js"></script></body>
 </html>
