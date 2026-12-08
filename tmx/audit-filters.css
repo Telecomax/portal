@@ -1,0 +1,17 @@
+.tmx-pick-hidden{display:none!important}
+.tmx-pick{display:block;width:100%;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;line-height:42px;padding-top:0!important;padding-bottom:0!important}
+.tmx-pick:not(.has-value){color:var(--muted,#8992a8)!important}
+.tmx-pick-pop{min-width:300px}
+.tmx-pick-search{width:100%;height:38px;margin-bottom:8px;border-radius:8px;border:1px solid var(--border,#263b55);background:var(--field,#101c2b);color:inherit;padding:0 10px;font:inherit;box-sizing:border-box}
+.tmx-pick-count{font-size:12px;font-weight:700;opacity:.8}
+.tmx-pick-none{padding:10px 6px;opacity:.7;font-size:13px}
+.tmx-period-tabs{display:flex;gap:6px;margin-bottom:9px}
+.tmx-period-tabs .tmx-mm-btn{flex:1}
+.tmx-period-quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.tmx-period-field{display:flex!important;flex-direction:column;gap:4px;margin:6px 0!important;font-size:12px!important}
+.tmx-period-field input{height:38px;border-radius:8px;border:1px solid var(--border,#263b55);background:var(--field,#101c2b);color:inherit;padding:0 10px;font:inherit;color-scheme:dark}
+html[data-audit-theme="light"] .tmx-pick-search,html[data-audit-theme="light"] .tmx-period-field input{background:#fff;border-color:#ccd3dd;color:#26364a;color-scheme:light}
+.tmx-order{white-space:nowrap}
+.tmx-pick-pop .tmx-mm-list,.tmx-pick-pop .tmx-mm-item{text-align:start!important;justify-content:flex-start!important}
+.tmx-period-pop .tmx-period-field{align-items:stretch!important;text-align:start!important;text-transform:none!important}
+.tmx-period-pop .tmx-period-field input{width:100%;box-sizing:border-box;font-size:14px}

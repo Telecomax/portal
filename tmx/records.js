@@ -24,10 +24,15 @@ export const allUsers=()=>memo('users',()=>collect('users.list').then(r=>r.items
 export const engineers=()=>memo('engineers',()=>collect('management.engineers').then(r=>r.items.map(x=>x.name)));
 export const split=value=>String(value||'').split(',').map(x=>x.trim()).filter(Boolean);
 export const equal=(a,b)=>!b||String(a||'').trim().toLowerCase()===String(b).trim().toLowerCase();
+// Name filters may hold several names joined by "|". The date filter holds months
+// ("2026-12,2026-11") and/or a date range ("2026-12-01..2026-12-15").
+export const anyOf=(a,b)=>{const list=String(b||'').split('|').map(x=>x.trim().toLowerCase()).filter(Boolean);return !list.length||list.includes(String(a||'').trim().toLowerCase())};
 export function filterTrips(rows,q){
- const months=split(q.filterMonth),dates=split(q.filterDates);
- return rows.filter(t=>(!months.length&&!dates.length||months.includes(t.trip_date?.slice(0,7))||dates.includes(t.trip_date))
-  &&equal(t.engineer_name,q.filterEngineer)&&equal(t.driver_name,q.filterDriver)&&equal(t.project_code,q.filterProject)&&equal(t.paid_by,q.filterPaidBy));
+ const parts=split(q.filterMonth),dates=split(q.filterDates),ranges=parts.filter(x=>x.includes('..')).map(x=>x.split('..')),months=parts.filter(x=>!x.includes('..'));
+ const inDate=d=>{d=String(d||'');if(!months.length&&!dates.length&&!ranges.length)return true;
+  return months.includes(d.slice(0,7))||dates.includes(d)||ranges.some(([from,to])=>!!d&&(!from||d>=from)&&(!to||d<=to))};
+ return rows.filter(t=>inDate(t.trip_date)
+  &&anyOf(t.engineer_name,q.filterEngineer)&&anyOf(t.driver_name,q.filterDriver)&&anyOf(t.project_code,q.filterProject)&&anyOf(t.paid_by,q.filterPaidBy));
 }
 export function auditTrip(t){
  const row=trip(t);

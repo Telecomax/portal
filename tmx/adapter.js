@@ -80,6 +80,8 @@ async function readTrips(action,q){
  if(q.filterAuditStatus&&q.filterAuditStatus!=='All'){
   const field=action==='financeTrips'?'financeStatus':'pmStatus';selected=selected.filter(t=>equal(t[field],q.filterAuditStatus));
  }
+ const dir=q.sortOrder==='oldest'?1:-1;
+ selected.sort((x,y)=>dir*(String(x.date||'').localeCompare(String(y.date||''))||String(x.startedAt||'').localeCompare(String(y.startedAt||''))));
  if(action==='adminTrips'||action==='financeTrips')rememberAuditResults(()=>selected);
  return {...page(selected,q.offset===undefined?{...q,loadAll:true}:q),totals:totals(selected)};
 }
