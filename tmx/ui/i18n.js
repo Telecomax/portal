@@ -981,7 +981,9 @@
 "Finance credentials cannot open the Admin section.": "بيانات المالية لا تفتح قسم المسؤول.",
 "Finance copy of Photo Audit. Review the same trip, odometer and GPS information.": "نسخة المالية من مراجعة الصور. راجع نفس الرحلة والعداد وبيانات الموقع.",
 "No photo uploads on this browser.": "لا توجد صور مرفوعة من هذا المتصفح.",
-"GPS captured": "تم تحديد الموقع"
+"GPS captured": "تم تحديد الموقع",
+"Data saved and trip started": "تم حفظ البيانات و بدء الرحلة",
+"Data saved and trip finished": "تم حفظ البيانات و انهاء الرحلة"
 };
  // A page may add its own words (e.g. the Trip app); the shared list wins when both have one.
  if(window.TMX_EXTRA_AR)for(const [k,v] of Object.entries(window.TMX_EXTRA_AR))if(!(k in AR))AR[k]=v;
