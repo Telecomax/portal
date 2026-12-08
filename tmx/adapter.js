@@ -80,12 +80,15 @@ async function readTrips(action,q){
  if(q.filterAuditStatus&&q.filterAuditStatus!=='All'){
   const field=action==='financeTrips'?'financeStatus':'pmStatus';selected=selected.filter(t=>equal(t[field],q.filterAuditStatus));
  }
+ const dir=q.sortOrder==='oldest'?1:-1;
+ selected.sort((x,y)=>dir*(String(x.date||'').localeCompare(String(y.date||''))||String(x.startedAt||'').localeCompare(String(y.startedAt||''))));
  if(action==='adminTrips'||action==='financeTrips')rememberAuditResults(()=>selected);
  return {...page(selected,q.offset===undefined?{...q,loadAll:true}:q),totals:totals(selected)};
 }
 async function custodyQueue(action,q){
  const side=action.includes('Finance')?'finance':'pm',f=q.filters||{},all=await expenseRows(),eligible=side==='finance'?all.filter(e=>e.pmStatus==='Approved'):all;
  const rows=custodyFilter(eligible,f,side),s=summary(custodyFilter(eligible,f,side,false),side);
+ const dir=f.sortOrder==='oldest'?1:-1;rows.sort((x,y)=>dir*(String(x.date||'').localeCompare(String(y.date||''))||String(x.submitted||'').localeCompare(String(y.submitted||''))));
  return {...page(rows.map(expense),f.offset===undefined?{...f,loadAll:true}:f,'rows'),summary:s};
 }
 async function transferRows(q){

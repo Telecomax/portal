@@ -219,3 +219,20 @@ html#tmx#tmx#tmx.tmx-ui body button:not([class]),html#tmx#tmx#tmx.tmx-ui body #r
 html#tmx#tmx#tmx.tmx-ui body button:not([class]):hover,html#tmx#tmx#tmx.tmx-ui body #rentHistory button:not(#rhApply):hover{background:var(--ui-panel2)!important}
 html#tmx#tmx#tmx.tmx-ui body #rhApply,html#tmx#tmx#tmx.tmx-ui body .rent-history-tabs button[aria-pressed="true"]{background:var(--ui-btn)!important;color:#fff!important;border-color:var(--ui-btn)!important}
 html#tmx#tmx#tmx.tmx-ui body .rh-options{background:var(--ui-panel)!important;border-color:var(--ui-line)!important}
+
+/* Filter drop-downs follow the light/dark switch (all pages). Page styles were written for one
+   theme only, so every list, month picker and its text, buttons and inputs take the theme colours. */
+html#tmx#tmx#tmx.tmx-ui body :is(.opts,.tmx-mm-pop,.combo-list,.search-menu,.dropdown-menu,.suggestions,.ac-list){background:var(--ui-panel)!important;border:1px solid var(--ui-line2)!important;color:var(--ui-text)!important;box-shadow:var(--ui-shadow-lg)!important}
+html#tmx#tmx#tmx.tmx-ui body :is(.opts,.tmx-mm-pop,.combo-list,.search-menu,.dropdown-menu,.suggestions,.ac-list) :is(.opt,.combo-option,.search-option,.tmx-mm-item,.tmx-mm-item span,.tmx-mm-head,.tmx-mm-head b,.tmx-period-field,.tmx-pick-count,span,b,label){color:var(--ui-text)!important;background-color:transparent!important;opacity:1!important;text-shadow:none!important}
+html#tmx#tmx#tmx.tmx-ui body :is(.opts,.tmx-mm-pop,.combo-list,.search-menu,.dropdown-menu) :is(.opt,.combo-option,.search-option,.tmx-mm-item):hover{background-color:var(--ui-soft)!important}
+html#tmx#tmx#tmx.tmx-ui body :is(.combo-empty,.search-empty,.tmx-pick-none){color:var(--ui-muted)!important;background:transparent!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-mm-list{border-color:var(--ui-line)!important;background:transparent!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-mm-item input[type=checkbox]{accent-color:var(--ui-btn)!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-mm-pop .tmx-mm-btn{background:var(--ui-panel2)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line2)!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-mm-pop .tmx-mm-btn:hover{background:var(--ui-panel3)!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-mm-pop .tmx-mm-btn.primary{background:var(--ui-btn)!important;color:#fff!important;border-color:var(--ui-btn)!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-mm-pop :is(input[type=text],input[type=date],.tmx-pick-search){background:var(--ui-field)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line2)!important}
+html#tmx#tmx#tmx.tmx-ui body :is(.tmx-mm-input,.tmx-pick){background:var(--ui-field)!important;color:var(--ui-text)!important;border-color:var(--ui-line2)!important}
+html#tmx#tmx#tmx.tmx-ui body :is(.tmx-mm-input,.tmx-pick-search)::placeholder,html#tmx#tmx#tmx.tmx-ui body .tmx-pick:not(.has-value){color:var(--ui-muted)!important}
+html#tmx#tmx#tmx.tmx-ui[data-theme=dark] body .tmx-mm-pop input[type=date]{color-scheme:dark}
+html#tmx#tmx#tmx.tmx-ui[data-theme=light] body .tmx-mm-pop input[type=date]{color-scheme:light}
