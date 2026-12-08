@@ -33,8 +33,8 @@
  };
  document.addEventListener('click',event=>{
   const target=event.target.closest('button,a');if(!target)return;
-  const label=target.textContent.trim();
-  if(/^(log\s*out|sign\s*out|خروج)$/i.test(label)){event.preventDefault();event.stopImmediatePropagation();void TMX.logout()}
+  const label=(target.dataset.i18nSrc||target.textContent).trim();
+  if(/^(log\s*out|sign\s*out|خروج|تسجيل الخروج)$/i.test(label)){event.preventDefault();event.stopImmediatePropagation();void TMX.logout()}
  },true);
  window.addEventListener('signedout',()=>{location.replace('/index.html')});
  window.addEventListener('tmx-login',()=>setTimeout(()=>{

@@ -21,7 +21,7 @@ html.tmx-nav-pinned body .audit-back-top{left:284px!important}
 
 /* Base look of the pickers, so they work on pages without the old month-picker styles (custody). */
 html#tmx#tmx#tmx.tmx-ui body .tmx-mm-wrap{position:relative!important}
-html#tmx#tmx#tmx.tmx-ui body .tmx-pick{display:block!important;width:100%!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0 40px 0 12px!important;border:1px solid var(--ui-line2,#ccd3dd)!important;border-radius:10px!important;text-align:start!important;font:400 14px/40px var(--ui-font,system-ui,sans-serif)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:none!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-pick{display:block!important;width:100%!important;height:42px!important;min-height:42px!important;margin:0!important;padding-block:0!important;padding-inline:12px 40px!important;border:1px solid var(--ui-line2,#ccd3dd)!important;border-radius:10px!important;text-align:start!important;font:400 14px/40px var(--ui-font,system-ui,sans-serif)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:none!important}
 html#tmx#tmx#tmx.tmx-ui body .tmx-pick-pop{display:none;position:absolute!important;z-index:9999!important;top:calc(100% + 6px)!important;left:0!important;min-width:300px;max-width:380px;width:max-content;padding:10px!important;border-radius:12px!important;text-align:start!important}
 html#tmx#tmx#tmx.tmx-ui body .tmx-pick-pop.open{display:block!important}
 html#tmx#tmx#tmx.tmx-ui body .tmx-pick-pop .tmx-mm-head{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;margin:0 0 8px!important}
