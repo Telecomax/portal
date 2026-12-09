@@ -983,7 +983,15 @@
 "No photo uploads on this browser.": "لا توجد صور مرفوعة من هذا المتصفح.",
 "GPS captured": "تم تحديد الموقع",
 "Data saved and trip started": "تم حفظ البيانات و بدء الرحلة",
-"Data saved and trip finished": "تم حفظ البيانات و انهاء الرحلة"
+"Data saved and trip finished": "تم حفظ البيانات و انهاء الرحلة",
+"New rate": "سعر جديد",
+"Change rate": "تغيير السعر",
+"Change": "تغيير",
+"Current (from today)": "الحالي (من اليوم)",
+"Past rates stay in history. A new rate can start today (today's trips and allowances are re-priced right away) or on a later date. Only unused scheduled rates can be deleted.": "الأسعار السابقة تبقى في السجل. يمكن أن يبدأ السعر الجديد اليوم (يُعاد تسعير رحلات وبدلات اليوم فورًا) أو في تاريخ لاحق. يمكن حذف الأسعار المجدولة غير المستخدمة فقط.",
+"Starts now: today's trips for this project are re-priced (Finance-approved and rent-paid trips keep the old price).": "يبدأ الآن: يُعاد تسعير رحلات اليوم لهذا المشروع (الرحلات المعتمدة من المالية والمدفوع إيجارها تبقى بالسعر القديم).",
+"Starts now: today's allowances are recalculated (finalised ones keep their amount).": "يبدأ الآن: يُعاد حساب بدلات اليوم (البدلات النهائية تبقى بقيمتها).",
+"Scheduled: applies from the chosen date; nothing changes before then.": "مجدول: يسري من التاريخ المختار ولا يتغير شيء قبله."
 };
  // A page may add its own words (e.g. the Trip app); the shared list wins when both have one.
  if(window.TMX_EXTRA_AR)for(const [k,v] of Object.entries(window.TMX_EXTRA_AR))if(!(k in AR))AR[k]=v;
