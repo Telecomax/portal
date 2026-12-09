@@ -49,7 +49,7 @@ async function mutate(action,data){
 }
 function remove(row){if(confirm('Delete this future rate schedule? The current rate remains in effect.'))mutate('rates.delete',{kind:row.kind,id:row.id,expected:row.expected})}
 $('rateForm').onsubmit=e=>{
- e.preventDefault();const data={kind,subject:$('rateProject').value,effectiveFrom:$('rateDate').value};if(editing){data.id=editing.id;data.expected=editing.expected}
+ e.preventDefault();const data={kind,subject:$('rateProject').value,effectiveFrom:$('rateDate').value,note:''};if(editing){data.id=editing.id;data.expected=editing.expected}
  if(kind==='KM'){data.ratePerKm=Number($('rateAmount').value)/Number($('rateDistance').value);if(!Number.isFinite(data.ratePerKm)||data.ratePerKm<=0)return result('Enter a valid amount and distance.',false)}
  else{data.normal=Number($('rateNormal').value);data.friday=Number($('rateFriday').value);data.saturday=Number($('rateSaturday').value)}mutate('rates.save',data);
 };
