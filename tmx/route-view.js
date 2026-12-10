@@ -146,7 +146,8 @@
  const tiles=new Map();
  function tile(z,x,y){
   const k=z+'/'+x+'/'+y;let t=tiles.get(k);
-  if(!t){t=new Image();t.decoding='async';t.onload=()=>schedule();t.src='https://tile.openstreetmap.org/'+k+'.png';tiles.set(k,t);
+  if(!t){t=new Image();t.decoding='async';t.referrerPolicy='origin'; // OpenStreetMap refuses tiles asked for without the site address (the portal hides it by default).
+  t.onload=()=>schedule();t.src='https://tile.openstreetmap.org/'+k+'.png';tiles.set(k,t);
    if(tiles.size>400)tiles.delete(tiles.keys().next().value)}
   return t.complete&&t.naturalWidth?t:null;
  }
