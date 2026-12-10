@@ -141,6 +141,10 @@ export async function dispatch(kind,action,q={}){
  if(action==='adminSummary')return balances(q);
  if(['adminTrips','financeTrips','adminApprovedSummary','financeSummary','adminRentTrips'].includes(action))return readTrips(action,q);
  if(action==='adminSaveAuditBatch'||action==='financeSaveAuditBatch')return auditBatch(action,q);
+ if(action==='gpsRoute'){
+  if(!session()?.user.roles.some(r=>['pm','admin','super_admin'].includes(r)))throw Error('Only Admin and PM can view routes');
+  const r=await op('gps.route',{tripId:String(q.tripId||''),fromSegment:0,all:true});return {...r,ok:true};
+ }
  if(action==='adminDeleteTrips'){
   if(!administrator())throw Error('Only Admin can delete trips');
   const ids=(q.tripIds||[]).map(String).filter(Boolean);if(!ids.length)throw Error('Choose trips to delete');
