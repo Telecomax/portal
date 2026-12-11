@@ -28,6 +28,7 @@
   receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   send:'<path d="M4 12h12"/><path d="M12 6l6 6-6 6"/><path d="M20 5v14"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   rate:'<path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
   trip:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/>',
   hist:'<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'
@@ -58,14 +59,14 @@
    add('Custody','Custody Review','custody-pm-review.html','receipt',c.pmReview);
    add('Custody','Custody Transfer',u.role==='Admin'?'custody-finance-transfers.html':'custody-pm-transfers.html','send',c.needsTransfer);
   }
-  if(u.role==='Admin'){add('Admin','Users Management','users-management.html','users');add('Admin','App Rates','app-rates.html','rate')}
+  if(u.role==='Admin'){add('Admin','Users Management','users-management.html','users');add('Admin','App Rates','app-rates.html','rate');add('Admin','Projects','projects.html','folder')}
   return L;
  }
  const TITLES={'photo-audit.html':['KM & Benzine','KM Odometer Audit'],'km-finance-audit.html':['KM & Benzine','KM Odometer Audit'],'km-balances.html':['KM & Benzine','Engineer Balances'],
   'km-solfa.html':['KM & Benzine','Add Solfa'],'km-rent.html':['KM & Benzine','Pay Cars Rent'],'allowance-audit.html':['KM & Benzine','Allowance Acceptance'],
   'custody-pm-review.html':['Custody','Custody Review'],'custody-finance-review.html':['Custody','Custody Review'],'custody-pm-transfers.html':['Custody','Custody Transfer'],
   'custody-finance-transfers.html':['Custody','Custody Transfer'],'custody-engineer-management.html':['Custody','Engineer Management'],'custody-management-users.html':['Custody','Management Users'],
-  'users-management.html':['Admin','Users Management'],'app-rates.html':['Admin','App Rates'],'index.html':['','Overview']};
+  'users-management.html':['Admin','Users Management'],'app-rates.html':['Admin','App Rates'],'projects.html':['Admin','Projects'],'index.html':['','Overview']};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const svg=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
  function lang(){try{return localStorage.getItem('tmx.lang')==='ar'?'ar':'en'}catch(e){return 'en'}}

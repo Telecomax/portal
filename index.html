@@ -358,7 +358,7 @@ const QA_ICON={'Trips App':'trip','Trips History':'hist','Custody App':'receipt'
 let qaBuffer=[];
 function actionCard(title,desc,url){
  const key=Object.keys(moduleUrls).find(k=>moduleUrls[k]===url);
- const group=/users-management|app-rates/.test(url)?'Admin':(QA_GROUP[key]||(/custody/i.test(url)?'Custody':'KM & Benzine'));
+ const group=/users-management|app-rates|projects\.html/.test(url)?'Admin':(QA_GROUP[key]||(/custody/i.test(url)?'Custody':'KM & Benzine'));
  const cls=group==='Admin'?'admin':group==='Custody'?'custody':'km';
  const label=title==='Users Managements'?'Users Management':title;
  qaBuffer.push({group,html:`<a class="qa ${cls}" href="${uiEsc(withSSO(url))}"><span class="qa-ico">${uiIcon(QA_ICON[title]||'alert')}</span><span><b>${uiEsc(label)}</b><span class="d">${uiEsc(desc)}</span></span></a>`});
@@ -386,7 +386,7 @@ function renderQuickActions(u){
      actionCard('Custody Review',u.role==='Admin'?'Admin expense review.':'PM expense approvals.',moduleUrls.custodyPMReview);
      actionCard('Custody Transfer','Approved expense transfers.',u.role==='Admin'?moduleUrls.custodyAdminTransfers:moduleUrls.custodyPMTransfers);
    }
-   if(u.role==='Admin'){actionCard('Users Management','Accounts, roles, access and drivers.','users-management.html');actionCard('App Rates','Project KM rates and allowances.','app-rates.html')}
+   if(u.role==='Admin'){actionCard('Users Management','Accounts, roles, access and drivers.','users-management.html');actionCard('App Rates','Project KM rates and allowances.','app-rates.html');actionCard('Projects','Add, rename or deactivate projects.','projects.html')}
  }
  for(const g of ['KM & Benzine','Custody','Admin']){const list=qaBuffer.filter(x=>x.group===g);if(list.length)h+=`<div class="qa-group"><h3>${g}</h3><div class="qa-grid">${list.map(x=>x.html).join('')}</div></div>`}
  el.innerHTML=h||'<div class="muted">No actions available for this role.</div>';
