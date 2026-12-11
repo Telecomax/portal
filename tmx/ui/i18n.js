@@ -4,6 +4,14 @@
 (function(){
  if(window.TMXLang)return;
  const AR={
+"New project code": "كود المشروع الجديد",
+"Enter a different code.": "أدخل كودًا مختلفًا.",
+"This project is already used by trips, allowances or custody, so its code is permanent.": "هذا المشروع مستخدم بالفعل في رحلات أو بدلات أو عهدة، لذلك كوده ثابت.",
+"Used by trips or custody — the code is permanent": "مستخدم في رحلات أو عهدة — الكود ثابت",
+"Correct the code of this unused project": "تصحيح كود هذا المشروع غير المستخدم",
+"The new code shows everywhere now.": "يظهر الكود الجديد في كل مكان الآن.",
+"2–20 letters, numbers, - or _. It can be corrected only until the project is used.": "من 2 إلى 20 حرفًا أو رقمًا أو - أو _. يمكن تصحيحه فقط قبل استخدام المشروع.",
+"Active projects appear on Start Trip, custody and App Rates. Deactivating a project hides it for new work only — its old trips, allowances and reports stay unchanged. A project can be renamed or deleted only until it is used.": "المشاريع النشطة تظهر في بدء الرحلة والعهدة وأسعار التطبيق. إيقاف المشروع يخفيه عن العمل الجديد فقط — تبقى رحلاته وبدلاته وتقاريره القديمة كما هي. يمكن إعادة تسمية المشروع أو حذفه فقط قبل استخدامه.",
 "Projects": "المشاريع",
 "New project": "مشروع جديد",
 "Rename project": "إعادة تسمية المشروع",

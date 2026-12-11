@@ -1,4 +1,4 @@
-// Projects (Admin only): add, rename, activate/deactivate, and delete a project that was never used.
+// Projects (Admin only): add, activate/deactivate, and rename or delete a project that was never used.
 import {session,op,write} from './client.js';
 import {progress,result} from './admin-feedback.js';
 const $=id=>document.getElementById(id);
@@ -6,8 +6,8 @@ const T=s=>window.TMXLang?TMXLang.tr(s):s;
 let rows=[],today='',editing=null,busy=false;
 const money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:4});
 const ERR={project_exists:'A project with this code already exists.',invalid_project_code:'Use 2–20 letters, numbers, - or _ for the code (no spaces).',
- invalid_project_name:'Enter a display name (up to 60 characters).',invalid_rate:'Enter a valid KM rate.',rate_date_must_be_today_or_later:'The rate must start today or later.',
- project_in_use:'This project has trips, allowances or custody, so it cannot be deleted. Deactivate it instead.',project_not_found:'Project not found. Refresh the page.',
+ same_project_code:'Enter a different code.',invalid_rate:'Enter a valid KM rate.',rate_date_must_be_today_or_later:'The rate must start today or later.',
+ project_in_use:'This project is already used by trips, allowances or custody, so its code is permanent.',project_not_found:'Project not found. Refresh the page.',
  forbidden:'Only Admin can manage projects.'};
 const why=e=>T(ERR[String(e?.message||'').replace(/ /g,'_')]||e?.message||'Something went wrong.');
 
@@ -26,27 +26,26 @@ function render(){
   const card=document.createElement('article');card.className='card proj-card'+(p.active?'':' inactive');
   const head=document.createElement('div');head.className='proj-head';const h=document.createElement('h2');h.textContent=p.code;
   const pill=document.createElement('span');pill.className='pill '+(p.active?'on':'off');pill.textContent=T(p.active?'Active':'Inactive');head.append(h,pill);
-  const name=document.createElement('p');name.className='proj-name';name.textContent=p.name&&p.name!==p.code?p.name:'';
   const facts=document.createElement('div');facts.className='proj-facts';
   facts.append(fact('KM rate',p.rate!=null?money(Number(p.rate)*10)+' EGP / 10 KM':T(p.nextRate?'Starts '+p.nextRate.from:'No rate')),
    fact('Trips',String(p.trips)+(p.openTrips?' ('+p.openTrips+' '+T('in progress')+')':'')),fact('Last trip',p.lastTrip||'—'),fact('Custody items',String(p.custody)));
   if(p.nextRate)facts.append(fact('Next rate',money(Number(p.nextRate.rate)*10)+' EGP / 10 KM · '+p.nextRate.from));
   const used=Number(p.trips)+Number(p.custody)>0;
   const actions=document.createElement('div');actions.className='rate-actions';actions.style.flexWrap='wrap';
-  actions.append(button('Rename','',()=>form(p)),
+  actions.append(button('Rename','',()=>form(p),used,used?'Used by trips or custody — the code is permanent':'Correct the code of this unused project'),
    button(p.active?'Deactivate':'Activate',p.active?'':'primary',()=>toggle(p)),
    button('Delete','danger',()=>remove(p),used,used?'Used by trips or custody — deactivate instead':'Delete this unused project'));
-  card.append(head,name,facts,actions);box.append(card);
+  card.append(head,facts,actions);box.append(card);
  }
  if(!list.length)box.textContent=T('No projects found.');
 }
 function form(p){
  editing=p||null;$('projectError').textContent='';
- $('projectTitle').textContent=T(p?'Rename project':'New project');$('newFields').hidden=$('rateFields').hidden=!!p;
- $('projectCode').required=$('projectAmount').required=$('projectDistance').required=!p;
- $('projectCode').value='';$('projectName').value=p?.name||'';$('projectName').required=!!p;
- $('projectAmount').value='';$('projectDistance').value=10;$('projectFrom').min=today;$('projectFrom').value=today;
- $('projectEditor').showModal();(p?$('projectName'):$('projectCode')).focus();
+ $('projectTitle').textContent=T(p?'Rename project':'New project');$('rateFields').hidden=!!p;
+ $('projectCodeLabel').textContent=T(p?'New project code':'Project code');
+ $('projectAmount').required=$('projectDistance').required=!p;$('projectCode').required=true;
+ $('projectCode').value=p?.code||'';$('projectAmount').value='';$('projectDistance').value=10;$('projectFrom').min=today;$('projectFrom').value=today;
+ $('projectEditor').showModal();$('projectCode').focus();$('projectCode').select();
 }
 async function mutate(action,data,done){
  if(busy)return false;busy=true;$('projectSave').disabled=true;progress(T('Saving…'));
@@ -63,15 +62,15 @@ function remove(p){
 }
 $('projectForm').onsubmit=e=>{
  e.preventDefault();$('projectError').textContent='';
- if(editing){const name=$('projectName').value.trim();if(!name)return $('projectError').textContent=T(ERR.invalid_project_name);
-  return mutate('projects.rename',{code:editing.code,name},()=>T('Project renamed.'))}
  const code=$('projectCode').value.trim();
  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,19}$/.test(code))return $('projectError').textContent=T(ERR.invalid_project_code);
- if(rows.some(p=>p.code.toLowerCase()===code.toLowerCase()))return $('projectError').textContent=T(ERR.project_exists);
+ if(editing&&code===editing.code)return $('projectError').textContent=T(ERR.same_project_code);
+ if(rows.some(p=>p!==editing&&p.code.toLowerCase()===code.toLowerCase()))return $('projectError').textContent=T(ERR.project_exists);
+ if(editing)return mutate('projects.rename',{code:editing.code,newCode:code},()=>editing.code+' → '+code+'. '+T('The new code shows everywhere now.'));
  const rate=Number($('projectAmount').value)/Number($('projectDistance').value);
  if(!Number.isFinite(rate)||rate<=0||rate>10000)return $('projectError').textContent=T(ERR.invalid_rate);
  const from=$('projectFrom').value||today;if(from<today)return $('projectError').textContent=T(ERR.rate_date_must_be_today_or_later);
- mutate('projects.add',{code,name:$('projectName').value.trim()||code,rate,from},out=>code+' '+T('added.')+' '+T(from===today?'Engineers can choose it on Start Trip now.':'Engineers can choose it on Start Trip from')+(from===today?'':' '+from+'.'));
+ mutate('projects.add',{code,rate,from},()=>code+' '+T('added.')+' '+T(from===today?'Engineers can choose it on Start Trip now.':'Engineers can choose it on Start Trip from')+(from===today?'':' '+from+'.'));
 };
 $('projectCancel').onclick=()=>$('projectEditor').close();
 $('addProject').onclick=()=>form(null);$('refreshProjects').onclick=()=>load();$('showInactive').onchange=render;
