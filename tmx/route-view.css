@@ -29,3 +29,8 @@ html#tmx#tmx#tmx.tmx-ui body .tmx-route-osm{position:absolute;bottom:4px;inset-i
 .tmx-route-legend i.line{width:18px;height:5px;border-radius:3px;background:var(--c)}
 html#tmx#tmx#tmx.tmx-ui body .tmx-route-refresh{width:100%}
 @media(max-width:600px){.tmx-route-bg{padding:0}html#tmx#tmx#tmx.tmx-ui body .tmx-route{height:100vh;border-radius:0!important}}
+html#tmx#tmx#tmx.tmx-ui body .tmx-route-gps{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:rgba(34,211,238,.08)!important;border:1px solid rgba(34,211,238,.45)!important;font-size:14px}
+html#tmx#tmx#tmx.tmx-ui body .tmx-route-gps b{color:var(--ui-text)!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-route-gps span{font-size:12px;color:var(--ui-muted)!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-route-gps.low span{color:var(--ui-warn)!important}
+html#tmx#tmx#tmx.tmx-ui body .tmx-route-pick{position:absolute;top:8px;inset-inline-start:8px;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--ui-line2)!important;background:var(--ui-panel)!important;color:var(--ui-text)!important;font:700 13px var(--ui-font,system-ui,sans-serif)!important;cursor:pointer}
