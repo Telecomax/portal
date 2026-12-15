@@ -1,13 +1,15 @@
-// "View route" on the Photo Audit page (Admin / PM): the trip's recorded GPS route on a map,
+// "View route" on the Photo Audit and KM Odometer Audit pages (Admin / PM): the trip's recorded GPS route on a map,
 // the same as the Android app's Trip route screen. Finance has no route access (the server checks too).
 (function(){
  let state=null;try{state=JSON.parse(sessionStorage.getItem('telecomax.web.session.v1')||'null')}catch{}
  const roles=state?.user?.roles||[];
- if(!roles.some(r=>r==='admin'||r==='super_admin'||r==='pm')||!document.getElementById('auditList'))return;
+ // Photo Audit lists trips in #auditList (rows in v830AuditRows); KM Odometer Audit in #tableWrap (rows in trips).
+ const list=document.getElementById('auditList')||document.getElementById('tableWrap');
+ if(!roles.some(r=>r==='admin'||r==='super_admin'||r==='pm')||!list)return;
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const T=s=>window.TMXLang?TMXLang.tr(s):s;
- const rowFor=id=>(typeof v830AuditRows!=='undefined'?v830AuditRows:[]).find(t=>String(t.tripId)===String(id));
+ const rowFor=id=>(typeof v830AuditRows!=='undefined'?v830AuditRows:typeof trips!=='undefined'?trips:[]).find(t=>String(t.tripId)===String(id));
  const COLORS={first:'#34d399',last:'#ec4899',route:'#8b5cf6',halo:'rgba(124,58,237,.33)',off:'#f59e0b',on:'#22d3ee'};
 
  // ---- Route data (kept for this page visit) ----
@@ -232,13 +234,13 @@
 
  // ---- "View route" button on every trip card ----
  function decorate(){
-  document.querySelectorAll('#auditList .audit-actions').forEach(bar=>{
+  list.querySelectorAll('.audit-actions').forEach(bar=>{
    if(bar.querySelector('.tmx-route-btn'))return;
    const id=bar.closest('[data-audit-trip]')?.dataset.auditTrip;if(!id)return;
    const b=document.createElement('button');b.type='button';b.className='btn tmx-route-btn';b.dataset.trip=id;b.textContent=T('View route');
    bar.append(b);
   });
  }
- new MutationObserver(decorate).observe($('auditList'),{childList:true,subtree:true});decorate();
- $('auditList').addEventListener('click',e=>{const b=e.target.closest('.tmx-route-btn');if(b){e.stopImmediatePropagation();show(b.dataset.trip)}},true);
+ new MutationObserver(decorate).observe(list,{childList:true,subtree:true});decorate();
+ list.addEventListener('click',e=>{const b=e.target.closest('.tmx-route-btn');if(b){e.stopImmediatePropagation();show(b.dataset.trip)}},true);
 })();
