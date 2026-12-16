@@ -60,8 +60,13 @@
     case 'restart_blocked':return 'Android refused to restart the recording '+(n.count||0)+' time(s), last at '+clock(at)+'. Allowing unrestricted battery for TMX fixes this.';
     case 'location_off':return (to?"The phone's Location (GPS) setting was off for "+minutes(from,to)+' ('+clock(from)+' – '+clock(to)+'), so no points were recorded then.'
      :"The phone's Location (GPS) setting was off from "+clock(from)+' until the trip ended.')+
-     (typeof n.screenOn!=='boolean'?'':!n.screenOn&&n.locked!==false?' The screen was off and the phone locked at that moment, so the phone switched it off by itself.'
-      :n.screenOn?' The screen was on at that moment (switched off by hand or by an app on screen).':' The screen was off at that moment.');
+     // 1.65+: who most likely did it (ordinary apps cannot switch Location off).
+     (n.by==='user'?' Turned off by the user (the screen was on'+(n.locked?', from the lock screen':' and the phone unlocked')+
+       (Number.isFinite(n.screenFor)?', screen on for '+(n.screenFor>=60?Math.floor(n.screenFor/60)+' min':n.screenFor+' s'):'')+').'
+      :n.by==='phone'?' Turned off by the phone itself (the screen was off and nobody was using the phone).'
+      :n.by==='saver'?" Possibly turned off by the phone's power-saving mode (it was on at that moment).":'');
+    case 'other_phone':return 'Started on '+(n.detail||'?')+' · finished on a different phone: '+(n.other||'?')+
+     (n.sameModel?' (same model: it can also be the same phone after TMX was reinstalled)':'')+'. Points recorded by the first phone after the finish time may be missing.';
     case 'clock_corrected':return "The phone's clock was wrong by "+Math.abs(n.count||0)+' min; the server corrected the GPS point times.';
     case 'permission_off':return to?'The app had no location permission from '+clock(from)+' to '+clock(to)+'.'
      :'The app had no location permission on the phone'+(from?' (from '+clock(from)+')':'')+', so the route could not be recorded.';
@@ -140,13 +145,15 @@
  const kmText=v=>Number.isInteger(v)?String(v):Number(v).toFixed(1);
  function showGps(g){
   const box=q('.tmx-route-gps');
-  if(!g||g.km==null){box.hidden=true;return}
-  const parts=['GPS '+kmText(Number(g.km))+' KM'];
+  if(!g||(g.km==null&&g.userOffMin==null)){box.hidden=true;return}
+  const parts=g.km==null?[]:['GPS '+kmText(Number(g.km))+' KM'];
   if(g.odometerKm!=null)parts.push(T('Odometer')+' '+kmText(Number(g.odometerKm))+' KM');
   if(g.differencePct!=null)parts.push((g.differencePct>0?'+':'')+kmText(Number(g.differencePct))+'%');
   if(g.coverage!=null)parts.push(kmText(Number(g.coverage))+'% '+T('covered'));
+  // 1.65+: total time the engineer switched Location off during the trip.
+  if(g.userOffMin!=null)parts.push(g.userOffMin>0?T('GPS off by user')+' '+(g.userOffMin>=60?Math.floor(g.userOffMin/60)+' h '+g.userOffMin%60+' min':g.userOffMin+' min'):T('GPS off by user: none'));
   const low=g.coverage!=null&&g.coverage<90;
-  box.innerHTML='<b>'+esc(parts.join('  ·  '))+'</b><span>'+esc(T(low?'GPS KM is incomplete: part of the trip has no GPS points. For comparison only — not used for payment.':'GPS KM is for comparison only — not used for payment.'))+'</span>';
+  box.innerHTML='<b>'+esc(parts.join('  ·  '))+'</b><span>'+esc(T(g.km==null?'GPS KM not calculated yet.':low?'GPS KM is incomplete: part of the trip has no GPS points. For comparison only — not used for payment.':'GPS KM is for comparison only — not used for payment.'))+'</span>';
   box.classList.toggle('low',low);box.hidden=false;
  }
  // Tap/click the route: the nearest recorded point shows the time it was recorded.
