@@ -39,6 +39,9 @@
    case 'app_stopped':return ' The phone stopped the TMX app (battery management)'+(n.saver?' while battery saver was on':'')+
     ({watchdog:'; it restarted by itself.',boot:'; it restarted when the phone was switched on.',system:'; Android restarted it later.','':''}[n.restartedBy||'']??'; it restarted later.');
    case 'no_signal':return ' The app was running but the phone gave no GPS position (indoors, phone in a bag, or weak signal).';
+   // TMX kept running but Android blocked its GPS (usually restarted in the background without "Allow all the time").
+   case 'no_gps':return ' TMX was running but Android gave it no GPS readings'+(n.phoneOff?' after the phone restarted':n.restartedBy?' after TMX was restarted in the background':'')+
+    (n.always===false?' (Location was not set to "Allow all the time").':n.always===true?'.':' (usually Location not set to "Allow all the time"; opening TMX brings GPS back).');
    case 'battery_saver':return ' Battery saver was on and the phone gave no GPS positions.';
    case 'phone_off':return ' The phone was switched off or restarted.';
    case 'location_off':return ' Location (GPS) was switched off.';
