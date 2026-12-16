@@ -2,7 +2,7 @@ import {reconcileTrips,tripConfirmed} from './gps-routes.js';
 import {payrollNames} from './export-names.js';
 import {rememberAuditResults} from './audit-export.js';
 import {op,write,login,logout,session,today,digest} from './client.js';
-import {config,collect,kmRows,expenseRows,engineers,allUsers,memo,invalidate,filterTrips,trip,auditTrip,expense,page,totals,combos,summary,custodyFilter,split,equal} from './records.js';
+import {config,collect,kmRows,expenseRows,engineers,allUsers,memo,invalidate,filterTrips,trip,auditTrip,expense,page,totals,combos,summary,custodyFilter,split,equal,anyOf} from './records.js';
 import {jpeg,base64,submitTrip,jobs,retry,drain} from './photos.js';
 import {allowanceView} from './allowance-view.js';
 const manager=()=>session()?.user.roles.some(r=>['pm','finance','admin','super_admin'].includes(r));
@@ -86,7 +86,7 @@ async function readTrips(action,q){
  if(action==='adminApprovedSummary'||action==='financeSummary')selected=selected.filter(t=>t.pmStatus==='Approved'&&t.financeStatus==='Approved');
  if(action==='financeTrips')selected=selected.filter(t=>t.status==='Completed');
  if(q.filterAuditStatus&&q.filterAuditStatus!=='All'){
-  const field=action==='financeTrips'?'financeStatus':'pmStatus';selected=selected.filter(t=>equal(t[field],q.filterAuditStatus));
+  const field=action==='financeTrips'?'financeStatus':'pmStatus';selected=selected.filter(t=>anyOf(t[field],q.filterAuditStatus));
  }
  const dir=q.sortOrder==='oldest'?1:-1;
  selected.sort((x,y)=>dir*(String(x.date||'').localeCompare(String(y.date||''))||String(x.startedAt||'').localeCompare(String(y.startedAt||''))));

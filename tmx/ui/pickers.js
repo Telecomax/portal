@@ -27,7 +27,7 @@
  function closeAll(except){pops.forEach(p=>{if(p!==except)p.classList.remove('open')})}
  document.addEventListener('click',()=>closeAll());
 
- function multi(inp,{noun='items',options=()=>[],onChange=()=>{}}={}){
+ function multi(inp,{noun='items',options=()=>[],onChange=()=>{},allText=''}={}){
   if(inp.dataset.pick)return;inp.dataset.pick='multi';
   const holder=inp.parentElement;
   inp.style.display='none';inp.tabIndex=-1;
@@ -38,7 +38,7 @@
   let search='';
   function label(){
    const v=picked(inp.value);
-   show.textContent=!v.length?'All '+noun:v.length<=2?v.join(', '):v[0]+' + '+(v.length-1)+' more';
+   show.textContent=!v.length?(allText||'All '+noun):v.length<=2?v.join(', '):v[0]+' + '+(v.length-1)+' more';
    show.title=v.join('\n');show.classList.toggle('has-value',v.length>0);
   }
   function set(vals){inp.value=sorted(vals).join('|');onChange(inp.value);inp.dispatchEvent(new Event('change',{bubbles:true}))}

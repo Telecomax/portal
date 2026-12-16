@@ -77,7 +77,7 @@ export function page(rows,q={},key='trips'){
 export function totals(rows){return {trips:rows.length,tripKm:rows.reduce((s,t)=>s+Number(t.tripKm||0),0),totalKm:rows.reduce((s,t)=>s+Number(t.totalKm||0),0),amountSpent:rows.reduce((s,t)=>s+Number(t.amountSpent||0),0)}}
 export const staticsOf=t=>Number(t.static_hours??t.staticHours??0)>0?'with':'none';
 export function combos(rows){return rows.map(t=>({engineer:t.engineer_name,driver:t.driver_name,project:t.project_code,paidBy:t.paid_by,month:t.trip_date?.slice(0,7),date:t.trip_date,
- tripType:t.trip_type||'normal',statics:staticsOf(t)}))}
+ tripType:t.trip_type||'normal',statics:staticsOf(t),status:t.pm_status||'Pending'}))}
 export function summary(rows,side){const s={pending:0,approved:0,rejected:0,clarification:0};for(const e of rows){const key=({'Pending':'pending','Approved':'approved','Rejected':'rejected','Needs Clarification':'clarification'})[e[side+'Status']];if(key)s[key]++}return s}
 export function custodyFilter(rows,f,side,includeStatus=true){
  const status=String(f.status||'').split('|').some(x=>x.trim().toLowerCase()==='all')?'':f.status;
