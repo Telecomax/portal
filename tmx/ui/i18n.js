@@ -5,6 +5,12 @@
  if(window.TMXLang)return;
  const AR={
 "covered": "مغطى",
+"Trip Type": "نوع الرحلة",
+"All types": "كل الأنواع",
+"Statics": "ساعات الثبات",
+"Both": "الكل",
+"With static hours": "بها ساعات ثبات",
+"No static hours": "بدون ساعات ثبات",
 "GPS off by user": "GPS مغلق بواسطة المستخدم",
 "GPS off by user: none": "GPS مغلق بواسطة المستخدم: لا يوجد",
 "GPS KM not calculated yet.": "لم يتم حساب كم GPS بعد.",
