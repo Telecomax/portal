@@ -1,13 +1,15 @@
-// "View route" on the Photo Audit page (Admin / PM): the trip's recorded GPS route on a map,
+// "View route" on the Photo Audit and KM Odometer Audit pages (Admin / PM): the trip's recorded GPS route on a map,
 // the same as the Android app's Trip route screen. Finance has no route access (the server checks too).
 (function(){
  let state=null;try{state=JSON.parse(sessionStorage.getItem('telecomax.web.session.v1')||'null')}catch{}
  const roles=state?.user?.roles||[];
- if(!roles.some(r=>r==='admin'||r==='super_admin'||r==='pm')||!document.getElementById('auditList'))return;
+ // Photo Audit lists trips in #auditList (rows in v830AuditRows); KM Odometer Audit in #tableWrap (rows in trips).
+ const list=document.getElementById('auditList')||document.getElementById('tableWrap');
+ if(!roles.some(r=>r==='admin'||r==='super_admin'||r==='pm')||!list)return;
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const T=s=>window.TMXLang?TMXLang.tr(s):s;
- const rowFor=id=>(typeof v830AuditRows!=='undefined'?v830AuditRows:[]).find(t=>String(t.tripId)===String(id));
+ const rowFor=id=>(typeof v830AuditRows!=='undefined'?v830AuditRows:typeof trips!=='undefined'?trips:[]).find(t=>String(t.tripId)===String(id));
  const COLORS={first:'#34d399',last:'#ec4899',route:'#8b5cf6',halo:'rgba(124,58,237,.33)',off:'#f59e0b',on:'#22d3ee'};
 
  // ---- Route data (kept for this page visit) ----
@@ -21,7 +23,7 @@
   if(r.state==='expired')message='This route has expired.';
   else if(r.state==='absent')message=notes.length?'':'No GPS recording is available for this trip.';
   else if(!notes.length&&!points.length)message='Waiting for GPS uploads from the trip device.';
-  const out={points,notes,breaks,message};cache.set(trip,out);return out;
+  const out={points,notes,breaks,message,gps:r.gps||null};cache.set(trip,out);return out;
  }
  function fix(lat,lon,time,seq){
   const l=Math.max(-85.0511,Math.min(85.0511,lat))*Math.PI/180;
@@ -56,8 +58,16 @@
     case 'early_end':return 'No GPS points for the last '+minutes(from,to)+' before the trip was finished ('+clock(from)+' – '+clock(to)+').'+gapWhy(n,false);
     case 'device':return 'Phone: '+(n.detail||'')+'. Battery use for TMX: '+(n.unrestricted?'unrestricted':'restricted (the phone may stop the app)')+'.';
     case 'restart_blocked':return 'Android refused to restart the recording '+(n.count||0)+' time(s), last at '+clock(at)+'. Allowing unrestricted battery for TMX fixes this.';
-    case 'location_off':return to?'Location (GPS) was turned off on the phone for '+minutes(from,to)+' ('+clock(from)+' – '+clock(to)+'), so no points were recorded then.'
-     :'Location (GPS) was turned off on the phone at '+clock(from)+' and not turned back on before the trip ended.';
+    case 'location_off':return (to?"The phone's Location (GPS) setting was off for "+minutes(from,to)+' ('+clock(from)+' – '+clock(to)+'), so no points were recorded then.'
+     :"The phone's Location (GPS) setting was off from "+clock(from)+' until the trip ended.')+
+     // 1.65+: who most likely did it (ordinary apps cannot switch Location off).
+     (n.by==='user'?' Turned off by the user (the screen was on'+(n.locked?', from the lock screen':' and the phone unlocked')+
+       (Number.isFinite(n.screenFor)?', screen on for '+(n.screenFor>=60?Math.floor(n.screenFor/60)+' min':n.screenFor+' s'):'')+').'
+      :n.by==='phone'?' Turned off by the phone itself (the screen was off and nobody was using the phone).'
+      :n.by==='saver'?" Possibly turned off by the phone's power-saving mode (it was on at that moment).":'');
+    case 'other_phone':return 'Started on '+(n.detail||'?')+' · finished on a different phone: '+(n.other||'?')+
+     (n.sameModel?' (same model: it can also be the same phone after TMX was reinstalled)':'')+'. Points recorded by the first phone after the finish time may be missing.';
+    case 'clock_corrected':return "The phone's clock was wrong by "+Math.abs(n.count||0)+' min; the server corrected the GPS point times.';
     case 'permission_off':return to?'The app had no location permission from '+clock(from)+' to '+clock(to)+'.'
      :'The app had no location permission on the phone'+(from?' (from '+clock(from)+')':'')+', so the route could not be recorded.';
     case 'points_dropped':return (n.count||0)+" GPS points were outside the trip's time and were ignored (for example the trip was finished on another phone, or the phone's clock is wrong).";
@@ -84,9 +94,9 @@
   '<div class="tmx-route-head"><h3 id="tmxRouteTitle">Trip route</h3><button type="button" class="btn tmx-route-close">× Close</button></div>'+
   '<div class="tmx-route-sub"></div>'+
   '<div class="tmx-route-stats"><div><b>Trip KM</b><span data-out="km">—</span></div><div><b>GPS points</b><span data-out="points">—</span></div></div>'+
-  '<div class="tmx-route-msg" role="status"></div><div class="tmx-route-notes" hidden><b>Route recording notes</b><ul></ul></div>'+
+  '<div class="tmx-route-gps" hidden></div><div class="tmx-route-msg" role="status"></div><div class="tmx-route-notes" hidden><b>Route recording notes</b><ul></ul></div>'+
   '<div class="tmx-route-map"><canvas aria-label="Trip route map"></canvas>'+
-  '<button type="button" class="tmx-route-fit">Fit route</button>'+
+  '<button type="button" class="tmx-route-fit">Fit route</button><button type="button" class="tmx-route-pick" hidden></button>'+
   '<a class="tmx-route-osm" dir="ltr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-no-i18n>© OpenStreetMap contributors</a></div>'+
   '<div class="tmx-route-legend"></div>'+
   '<button type="button" class="btn tmx-route-refresh">↻ Refresh route</button></div>';
@@ -113,7 +123,7 @@
   bg.classList.add('open');document.documentElement.classList.add('tmx-route-lock');
   const msg=q('.tmx-route-msg'),notes=q('.tmx-route-notes'),refreshBtn=q('.tmx-route-refresh');
   if(!refresh&&cache.has(id)){render(cache.get(id));return}
-  current=null;loading=true;refreshBtn.disabled=true;msg.textContent=T('Loading route…');notes.hidden=true;
+  current=null;loading=true;refreshBtn.disabled=true;msg.textContent=T('Loading route…');notes.hidden=true;q('.tmx-route-gps').hidden=true;
   q('[data-out="points"]').textContent='—';q('.tmx-route-map').hidden=true;q('.tmx-route-legend').innerHTML='';
   try{const r=await load(id,refresh);if(trip===id)render(r)}
   catch(e){if(trip===id){msg.textContent=T(errorText(e))}}
@@ -126,9 +136,38 @@
   const notes=q('.tmx-route-notes');notes.hidden=!r.notes.length;
   notes.querySelector('ul').innerHTML=r.notes.map(n=>'<li>'+esc(n)+'</li>').join('');
   q('.tmx-route-map').hidden=!r.points.length;
+  showGps(r.gps);picked=null;q('.tmx-route-pick').hidden=true;
   if(r.points.length){legend(r.breaks.length);requestAnimationFrame(()=>{size();camera=fit(r.points);draw()})}
   else q('.tmx-route-legend').innerHTML='';
  }
+
+ // Stage 1: GPS KM next to the odometer Trip KM (Admin/PM only, for comparison - never paid).
+ const kmText=v=>Number.isInteger(v)?String(v):Number(v).toFixed(1);
+ function showGps(g){
+  const box=q('.tmx-route-gps');
+  if(!g||(g.km==null&&g.userOffMin==null)){box.hidden=true;return}
+  const parts=g.km==null?[]:['GPS '+kmText(Number(g.km))+' KM'];
+  if(g.odometerKm!=null)parts.push(T('Odometer')+' '+kmText(Number(g.odometerKm))+' KM');
+  if(g.differencePct!=null)parts.push((g.differencePct>0?'+':'')+kmText(Number(g.differencePct))+'%');
+  if(g.coverage!=null)parts.push(kmText(Number(g.coverage))+'% '+T('covered'));
+  // 1.65+: total time the engineer switched Location off during the trip.
+  if(g.userOffMin!=null)parts.push(g.userOffMin>0?T('GPS off by user')+' '+(g.userOffMin>=60?Math.floor(g.userOffMin/60)+' h '+g.userOffMin%60+' min':g.userOffMin+' min'):T('GPS off by user: none'));
+  const low=g.coverage!=null&&g.coverage<90;
+  box.innerHTML='<b>'+esc(parts.join('  ·  '))+'</b><span>'+esc(T(g.km==null?'GPS KM not calculated yet.':low?'GPS KM is incomplete: part of the trip has no GPS points. For comparison only — not used for payment.':'GPS KM is for comparison only — not used for payment.'))+'</span>';
+  box.classList.toggle('low',low);box.hidden=false;
+ }
+ // Tap/click the route: the nearest recorded point shows the time it was recorded.
+ let picked=null;
+ const timeFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit',second:'2-digit',day:'numeric',month:'short'});
+ function pick(x,y){
+  if(!current?.points.length||!camera)return;
+  const c=camera,left=c.x*c.scale-W/2,top=c.y*c.scale-H/2;let best=null,bestD=28;
+  for(const p of current.points){const d=Math.hypot(p.x*c.scale-left-x,p.y*c.scale-top-y);if(d<bestD){bestD=d;best=p}}
+  picked=best;const tag=q('.tmx-route-pick');
+  if(best){tag.textContent='⏱ '+timeFmt.format(best.time)+'   ×';tag.hidden=false}else tag.hidden=true;
+  draw();
+ }
+ q('.tmx-route-pick').onclick=()=>{picked=null;q('.tmx-route-pick').hidden=true;draw()};
 
  // ---- Map (OpenStreetMap tiles, drag to move, wheel / pinch to zoom) ----
  const TILE=256,MIN=TILE,MAX=TILE*262144;
@@ -178,20 +217,22 @@
   const dot=(p,color,r,ring)=>{const [x,y]=pos(p);ctx.beginPath();ctx.arc(x,y,ring,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=color;ctx.fill()};
   for(let i=1;i<pts.length;i++)if(broken(pts[i-1],pts[i])){dot(pts[i-1],COLORS.off,5,7);dot(pts[i],COLORS.on,5,7)}
   dot(pts[0],COLORS.first,6.5,9);dot(pts[pts.length-1],COLORS.last,6.5,9);
+  if(picked){const [x,y]=pos(picked);ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill();dot(picked,'#0ea5e9',5,7)}
  }
  function zoomAt(px,py,factor){
   const c=camera,scale=Math.max(MIN,Math.min(MAX,c.scale*factor)),dx=px-W/2,dy=py-H/2;
   camera={x:Math.max(0,Math.min(1,c.x+dx/c.scale-dx/scale)),y:Math.max(0,Math.min(1,c.y+dy/c.scale-dy/scale)),scale};draw();
  }
  const pointers=new Map();let pinch=0;
- canvas.addEventListener('pointerdown',e=>{if(!camera)return;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.offsetX,e.offsetY]);pinch=0});
+ let downAt=null,moved=0;
+ canvas.addEventListener('pointerdown',e=>{if(!camera)return;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.offsetX,e.offsetY]);pinch=0;if(pointers.size===1){downAt=[e.offsetX,e.offsetY];moved=0}else downAt=null});
  canvas.addEventListener('pointermove',e=>{
   const was=pointers.get(e.pointerId);if(!was||!camera)return;
-  const now=[e.offsetX,e.offsetY];pointers.set(e.pointerId,now);
+  const now=[e.offsetX,e.offsetY];pointers.set(e.pointerId,now);if(downAt)moved=Math.max(moved,Math.hypot(now[0]-downAt[0],now[1]-downAt[1]));
   if(pointers.size===1){camera={...camera,x:Math.max(0,Math.min(1,camera.x-(now[0]-was[0])/camera.scale)),y:Math.max(0,Math.min(1,camera.y-(now[1]-was[1])/camera.scale))};draw()}
   else if(pointers.size===2){const [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch);pinch=d}
  });
- const up=e=>{pointers.delete(e.pointerId);pinch=0};
+ const up=e=>{const tap=downAt&&moved<6&&pointers.size===1&&e.type==='pointerup';pointers.delete(e.pointerId);pinch=0;if(tap)pick(e.offsetX,e.offsetY);downAt=null};
  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
  canvas.addEventListener('wheel',e=>{if(!camera)return;e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0015))},{passive:false});
  canvas.addEventListener('dblclick',e=>camera&&zoomAt(e.offsetX,e.offsetY,2));
@@ -200,13 +241,13 @@
 
  // ---- "View route" button on every trip card ----
  function decorate(){
-  document.querySelectorAll('#auditList .audit-actions').forEach(bar=>{
+  list.querySelectorAll('.audit-actions').forEach(bar=>{
    if(bar.querySelector('.tmx-route-btn'))return;
    const id=bar.closest('[data-audit-trip]')?.dataset.auditTrip;if(!id)return;
    const b=document.createElement('button');b.type='button';b.className='btn tmx-route-btn';b.dataset.trip=id;b.textContent=T('View route');
    bar.append(b);
   });
  }
- new MutationObserver(decorate).observe($('auditList'),{childList:true,subtree:true});decorate();
- $('auditList').addEventListener('click',e=>{const b=e.target.closest('.tmx-route-btn');if(b){e.stopImmediatePropagation();show(b.dataset.trip)}},true);
+ new MutationObserver(decorate).observe(list,{childList:true,subtree:true});decorate();
+ list.addEventListener('click',e=>{const b=e.target.closest('.tmx-route-btn');if(b){e.stopImmediatePropagation();show(b.dataset.trip)}},true);
 })();

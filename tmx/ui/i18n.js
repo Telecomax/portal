@@ -4,6 +4,13 @@
 (function(){
  if(window.TMXLang)return;
  const AR={
+"covered": "مغطى",
+"GPS off by user": "GPS مغلق بواسطة المستخدم",
+"GPS off by user: none": "GPS مغلق بواسطة المستخدم: لا يوجد",
+"GPS KM not calculated yet.": "لم يتم حساب كم GPS بعد.",
+"GPS KM": "كم GPS",
+"GPS KM is for comparison only — not used for payment.": "كم GPS للمقارنة فقط — لا يُستخدم في الدفع.",
+"GPS KM is incomplete: part of the trip has no GPS points. For comparison only — not used for payment.": "كم GPS غير مكتمل: جزء من الرحلة بدون نقاط GPS. للمقارنة فقط — لا يُستخدم في الدفع.",
 "New project code": "كود المشروع الجديد",
 "Enter a different code.": "أدخل كودًا مختلفًا.",
 "This project is already used by trips, allowances or custody, so its code is permanent.": "هذا المشروع مستخدم بالفعل في رحلات أو بدلات أو عهدة، لذلك كوده ثابت.",
