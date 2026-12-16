@@ -33,20 +33,35 @@
  }
 
  // Related lists: each list only shows names that appear together with the other choices.
+ // Admin/PM audit only: Status, Trip Type and Statics pickers (several can be ticked, like the names).
+ const TYPE_NAMES={normal:'Normal Trip',engineer_only:'Engineer Only',unlocated_car:'Unlocated car',item_transfer:'Driver Only'};
+ const EXTRA={
+  status:{id:'auditStatus',noun:'statuses',of:c=>c.status||'Pending'},
+  tripType:{id:'auditTripType',noun:'trip types',of:c=>TYPE_NAMES[c.tripType||'normal']||c.tripType},
+  statics:{id:'auditStatics',noun:'statics',allText:'Both',of:c=>c.statics==='with'?'With static hours':'No static hours'},
+ };
+ const extraOn=prefix=>pm&&prefix==='';
  function context(prefix){
   const g=groups[prefix],q={};
   for(const k of KINDS)q[k]=picked($(g[k])?.value).map(low);
+  for(const [k,e] of Object.entries(EXTRA))q[k]=extraOn(prefix)?picked($(e.id)?.value).map(low):[];
   q.period=period($(g.month)?.value);return q;
  }
- function options(kind,prefix){
-  const q=context(prefix),all=pm?combos:filterCombos,payers=pm?engineers:configEngineers;
-  const rows=all.filter(c=>{
+ function matching(prefix,except){
+  const q=context(prefix),all=pm?combos:filterCombos;
+  return all.filter(c=>{
    if(!inPeriod(c.date||c.month,q.period))return false;
-   for(const k of KINDS)if(k!==kind&&q[k].length&&!q[k].includes(low(c[k])))return false;
+   for(const k of KINDS)if(k!==except&&q[k].length&&!q[k].includes(low(c[k])))return false;
+   for(const [k,e] of Object.entries(EXTRA))if(k!==except&&q[k].length&&!q[k].includes(low(e.of(c))))return false;
    return true;
   });
+ }
+ function options(kind,prefix){
+  const q=context(prefix),payers=pm?engineers:configEngineers;
+  const rows=matching(prefix,kind);
+  if(EXTRA[kind])return sorted(rows.map(EXTRA[kind].of));
   if(kind==='paidBy'){
-   const narrowed=q.period.months.length||q.period.from||q.period.to||['engineer','driver','project'].some(k=>q[k].length);
+   const narrowed=q.period.months.length||q.period.from||q.period.to||['engineer','driver','project'].some(k=>q[k].length)||['status','tripType','statics'].some(k=>q[k].length);
    if(!narrowed)return sorted(payers);
    const ok=new Set(rows.map(c=>low(c.paidBy)));return sorted(payers.filter(e=>ok.has(low(e))));
   }
@@ -54,8 +69,8 @@
  }
  function tidy(changed,prefix){
   const g=groups[prefix];
-  for(const k of KINDS){
-   if(k===changed)continue;const el=$(g[k]);if(!el)continue;const vals=picked(el.value);if(!vals.length)continue;
+  for(const k of [...KINDS,...(extraOn(prefix)?Object.keys(EXTRA):[])]){
+   if(k===changed)continue;const el=$(EXTRA[k]&&extraOn(prefix)?EXTRA[k].id:g[k]);if(!el)continue;const vals=picked(el.value);if(!vals.length)continue;
    const ok=new Set(options(k,prefix).map(low)),keep=vals.filter(v=>ok.has(low(v)));
    if(keep.length!==vals.length)el.value=keep.join('|');
   }
@@ -89,6 +104,7 @@
     if(title&&/month/i.test(title.textContent))title.textContent='Date';
     TMXPick.period(m,{onChange:()=>tidy(null,prefix)});
    }
+   if(extraOn(prefix))for(const [k,e] of Object.entries(EXTRA)){const el=$(e.id);if(el)TMXPick.multi(el,{noun:e.noun,allText:e.allText,options:()=>options(k,prefix),onChange:()=>tidy(k,prefix)})}
    const apply=$(g.apply);
    if(apply)TMXPick.order(apply,{onChange:()=>{if(loaded[prefix])apply.click()}});
   }

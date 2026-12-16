@@ -212,10 +212,7 @@ button:disabled, .btn:disabled {cursor:not-allowed;opacity:.55;}
 <section id="login" class="card login" style="display:none"><h2>PM Login</h2><p class="note">Use your management Name + 4-digit PIN.</p><div class="field"><label>Name</label><input id="name" autocomplete="username" placeholder="Enter your name"></div><br><div class="field"><label>PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="4-digit PIN"></div><br><button id="loginBtn" class="btn primary">Login</button></section>
 <section id="app" style="display:none"><div class="card"><div class="section-title"><div><h2 style="margin:0">Monthly Allowance Audit</h2></div></div><br><div class="filters">
 <div class="field"><label>Months</label><input id="month" type="text" data-multimonth></div>
-<div class="field combo" id="engineerCombo"><label>Engineer</label><input id="engineer" autocomplete="off" placeholder="Search or select engineer"><button type="button" class="combo-arrow" id="engineerArrow" aria-label="Show engineer options">⌄</button><div id="engineerList" class="combo-list"></div></div>
-<div class="field combo" id="driverCombo"><label>Driver</label><input id="driver" autocomplete="off" placeholder="Search or select driver"><button type="button" class="combo-arrow" id="driverArrow" aria-label="Show driver options">⌄</button><div id="driverList" class="combo-list"></div></div>
-<div class="field combo" id="projectCombo"><label>Project</label><input id="project" autocomplete="off" placeholder="Search or select project"><button type="button" class="combo-arrow" id="projectArrow" aria-label="Show project options">⌄</button><div id="projectList" class="combo-list"></div></div>
-<div class="field"><label>Status</label><select id="status"><option value="">All Statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div>
+<div class="field"><label>Engineer</label><div class="search"><input id="engineer" class="input" autocomplete="off"></div></div><div class="field"><label>Driver</label><div class="search"><input id="driver" class="input" autocomplete="off"></div></div><div class="field"><label>Project</label><div class="search"><input id="project" class="input" autocomplete="off"></div></div><div class="field"><label>Status</label><div class="search"><input id="status" class="input" autocomplete="off"></div></div>
 <button id="apply" class="btn primary">Apply</button><button id="clear" class="btn ghost">Clear</button></div></div>
 <div class="summary"><div class="metric"><small>Calculated</small><b id="calculated">0 EGP</b></div><div class="metric"><small>Approved</small><b id="approved">0 EGP</b></div><div class="metric"><small>Pending</small><b id="pending">0 EGP</b></div><div class="metric"><small>Rejected</small><b id="rejected">0 EGP</b></div></div><br>
 <div class="card"><div class="tabs"><button class="btn tab active" data-type="All">All</button><button class="btn tab" data-type="Engineer">Engineers</button><button class="btn tab" data-type="Driver">Drivers</button></div>
@@ -273,17 +270,16 @@ function monthNow(){let d=new Date(),o=d.getTimezoneOffset();return new Date(d-o
 $('loginBtn').onclick=async()=>{const name=$('name').value.trim(),pin=$('pin').value.trim();if(!name||!pin)return toast('Enter your name and 4-digit PIN');showBuffer('Logging in...');try{const d=await post('managementLogin',{name,pin,portalRole:'PM'});managementToken=d.token;managementName=d.name||name;sessionStorage.setItem('tmx_km_pm_token',managementToken);sessionStorage.setItem('tmx_km_pm_name',managementName);auth(true);toast('Logged in as '+managementName)}catch(e){managementToken='';toast(e.message||'Could not log in')}finally{hideBuffer()}};$('name').onkeydown=e=>{if(e.key==='Enter')$('pin').focus()};$('pin').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};$('logout').onclick=()=>{managementToken='';managementName='';sessionStorage.removeItem('tmx_km_pm_token');sessionStorage.removeItem('tmx_km_pm_name');$('name').value='';$('pin').value='';auth(false)};
 function uniq(a){return [...new Set((a||[]).filter(Boolean))].sort((x,y)=>x.localeCompare(y))}
 function eq(a,b){return String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase()}
-function filterState(){return {engineer:$('engineer').value.trim(),driver:$('driver').value.trim(),project:$('project').value.trim(),status:$('status').value.trim(),months:String($('month').value||'').split(',').map(x=>x.trim()).filter(Boolean)}}
-// V26: cascading filter options are based on the allowance records' actual statuses.
-// Each dropdown respects all OTHER selected filters (faceted filtering).
+// Several names can be ticked in each filter; they are kept joined by "|" (same pickers as the KM Odometer Audit).
+function chosen(v){return String(v||'').split('|').map(x=>x.trim().toLowerCase()).filter(Boolean)}
+function inList(value,list){return !list.length||list.includes(String(value||'').trim().toLowerCase())}
+function filterState(){return {engineer:chosen($('engineer').value),driver:chosen($('driver').value),project:chosen($('project').value),status:chosen($('status').value),months:String($('month').value||'').split(',').map(x=>x.trim()).filter(Boolean)}}
+// Each list only shows choices that appear together with the OTHER selected filters.
 function relationalRows(excludeKind=''){
  const q=filterState();
  return (filterSource.combinations||[]).filter(c=>{
    if(q.months.length&&!q.months.includes(String(c.month||'')))return false;
-   if(excludeKind!=='status'&&q.status&&!eq(c.status,q.status))return false;
-   if(excludeKind!=='engineer'&&q.engineer&&!eq(c.engineer,q.engineer))return false;
-   if(excludeKind!=='driver'&&q.driver&&!eq(c.driver,q.driver))return false;
-   if(excludeKind!=='project'&&q.project&&!eq(c.project,q.project))return false;
+   for(const k of ['status','engineer','driver','project'])if(excludeKind!==k&&!inList(c[k],q[k]))return false;
    return true;
  });
 }
@@ -292,31 +288,22 @@ function relationalOptions(kind){
  if(kind==='engineer')return uniq(rows.map(c=>c.engineer));
  if(kind==='driver')return uniq(rows.map(c=>c.driver).filter(x=>String(x).toLowerCase()!=='rent'));
  if(kind==='project')return uniq(rows.map(c=>c.project));
+ if(kind==='status')return uniq(['Pending',...rows.map(c=>c.status)]);
  return [];
 }
-function renderCombo(kind,showAll=false){
- const input=$(kind),list=$(kind+'List'),q=showAll?'':input.value.trim().toLowerCase(),options=relationalOptions(kind).filter(x=>!q||x.toLowerCase().includes(q));
- list.innerHTML=options.length?options.map(x=>`<div class="combo-option" data-value="${x.replace(/"/g,'&quot;')}">${x}</div>`).join(''):'<div class="combo-empty">No related matches</div>';
- list.querySelectorAll('.combo-option').forEach(o=>o.onclick=e=>{e.preventDefault();input.value=o.dataset.value;$(kind+'Combo').classList.remove('open');sanitizeRelated(kind);refreshAllCombos()});
-}
-function availableStatuses(){return ['Pending','Approved','Rejected']}
-function refreshStatusOptions(){const sel=$('status');[...sel.options].forEach(o=>{o.disabled=false})}
+// Removes ticked names that no longer fit the other filters.
 function sanitizeRelated(changed){
- // Keep user-selected filters stable; zero matches are a valid result.
-
- // Status options remain selectable even when there are zero matching records.
+ for(const k of ['engineer','driver','project','status']){
+  if(k===changed)continue;const el=$(k),vals=String(el.value||'').split('|').map(x=>x.trim()).filter(Boolean);if(!vals.length)continue;
+  const ok=new Set(relationalOptions(k).map(x=>x.toLowerCase())),keep=vals.filter(v=>ok.has(v.toLowerCase()));
+  if(keep.length!==vals.length)el.value=keep.join('|');
+ }
 }
-function refreshAllCombos(){['engineer','driver','project'].forEach(k=>renderCombo(k,false));refreshStatusOptions()}
-function setupCombo(kind){
- const input=$(kind),box=$(kind+'Combo'),arrow=$(kind+'Arrow'),open=(all=false)=>{box.classList.add('open');renderCombo(kind,all)};
- input.addEventListener('focus',()=>open(false));input.addEventListener('click',()=>open(false));input.addEventListener('input',()=>open(false));
- arrow.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open(true);input.focus()});
- input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();open(true)}if(e.key==='Escape'){box.classList.remove('open');input.blur()}});
-}
-['engineer','driver','project'].forEach(setupCombo);
-$('status').addEventListener('change',()=>{refreshAllCombos()});
+function refreshAllCombos(){}
+const NOUNS={engineer:'engineers',driver:'drivers',project:'projects',status:'statuses'};
+function setupPickers(){for(const k of Object.keys(NOUNS))TMXPick.multi($(k),{noun:NOUNS[k],options:()=>relationalOptions(k),onChange:()=>sanitizeRelated(k)})}
+if(window.TMXPick)setupPickers();else document.addEventListener('DOMContentLoaded',setupPickers);
 $('month').addEventListener('change',()=>{loadAllowanceFilterSource()});
-document.addEventListener('click',e=>{['engineer','driver','project'].forEach(k=>{if(!$(k+'Combo').contains(e.target))$(k+'Combo').classList.remove('open')})});
 let v830AllowanceTotal=0,v830AllowanceHasMore=false,allSummaryRecords=[],summaryRequestId=0,v24PageSize=31,v24VisibleCount=31,v24LoadId=0;
 async function load(mode='reset'){
  if(mode==='more'){v24VisibleCount+=v24PageSize;data.records=allSummaryRecords.slice(0,v24VisibleCount);v830AllowanceHasMore=data.records.length<allSummaryRecords.length;render();v830RenderAllowancePager();return;}
@@ -324,7 +311,7 @@ async function load(mode='reset'){
  const id=++v24LoadId;v24VisibleCount=v24PageSize;
  const btn=$('apply');if(btn)btn.disabled=true;
  try{
-  const q={filterMonth:$('month').value,filterEngineer:$('engineer').value.trim(),filterDriver:$('driver').value.trim(),filterProject:$('project').value.trim(),filterStatus:$('status').value,offset:0,limit:31,loadAll:true};
+  const q={filterMonth:$('month').value,filterEngineer:$('engineer').value.trim(),filterDriver:$('driver').value.trim(),filterProject:$('project').value.trim(),filterStatus:$('status').value.trim(),offset:0,limit:31,loadAll:true};
   const full=await post('allowanceData',q);
   if(id!==v24LoadId)return;
   allSummaryRecords=full.records||[];v830AllowanceTotal=allSummaryRecords.length;
@@ -682,4 +669,4 @@ function portalSSOStatus_(title,detail){ document.documentElement.classList.remo
  },true);
 })();
 </script>
-<script src="/tmx/tail.js"></script><link rel="stylesheet" href="/tmx/ui/tmx-ui.css"><script src="/tmx/ui/shell.js"></script></body></html>
+<link rel="stylesheet" href="/tmx/audit-filter-clear.css"><script src="/tmx/audit-filter-clear.js"></script><link rel="stylesheet" href="/tmx/audit-filters.css"><script src="/tmx/ui/pickers.js"></script><script src="/tmx/tail.js"></script><link rel="stylesheet" href="/tmx/ui/tmx-ui.css"><script src="/tmx/ui/shell.js"></script></body></html>

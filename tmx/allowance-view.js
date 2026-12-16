@@ -29,7 +29,10 @@ export async function allowanceView(action,q){
  const months=split(q.filterMonth);if(!months.length)months.push(today().slice(0,7));
  const all=(await Promise.all([...new Set(months)].sort().map(readMonth))).flat();
  if(action==='allowanceFilterOptions')return {ok:true,combinations:all.flatMap(row=>row.pairs)};
- const rows=all.filter(row=>(!q.filterStatus||q.filterStatus===row.status)&&row.pairs.some(pair=>[['engineer',q.filterEngineer],['driver',q.filterDriver],['project',q.filterProject]].every(([key,val])=>!val||norm(val)===norm(pair[key]))));
+ // Each filter may hold several choices joined by "|".
+ const list=v=>String(v||'').split('|').map(norm).filter(Boolean),pick=v=>{const l=list(v);return x=>!l.length||l.includes(norm(x))};
+ const status=pick(q.filterStatus),eng=pick(q.filterEngineer),drv=pick(q.filterDriver),proj=pick(q.filterProject);
+ const rows=all.filter(row=>status(row.status)&&row.pairs.some(pair=>eng(pair.engineer)&&drv(pair.driver)&&proj(pair.project)));
  const summary={calculated:0,pending:0,approved:0,rejected:0,payable:0};for(const row of rows){const amount=Number(row.amount);summary.calculated+=amount;summary[norm(row.status)]+=amount;if(row.status!=='Rejected')summary.payable+=amount}
  const offset=q.loadAll?0:Number(q.offset||0),limit=Number(q.limit||31);
  return {ok:true,records:q.loadAll?rows:rows.slice(offset,offset+limit),summary,totalMatched:rows.length,offset,limit,hasMore:!q.loadAll&&offset+limit<rows.length};
